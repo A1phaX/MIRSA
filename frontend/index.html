@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIRSA | Security monitoring you can understand</title>
+    <meta name="description" content="MIRSA is a security monitoring platform that shows what is happening in your environment, ranks the risk and guides the response.">
+    <meta name="theme-color" content="#030308">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3l11 4v8c0 7-4.5 11.5-11 14C9.5 26.5 5 22 5 15V7l11-4z' fill='none' stroke='%23818CF8' stroke-width='2'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/landing.css">
+    <script>
+        // Browsers without cross-page view transitions get a simple fade instead
+        if (!("PageRevealEvent" in window)) document.documentElement.classList.add("vt-fallback");
+    </script>
+    <script src="./js/landing.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="glow-orb orb-1" aria-hidden="true"></div>
+<div class="glow-orb orb-2" aria-hidden="true"></div>
+
+<header class="site-header" id="site-header">
+    <a class="brand" href="#top" aria-label="MIRSA home">
+        <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l11 4v8c0 7-4.5 11.5-11 14C9.5 26.5 5 22 5 15V7l11-4z"/><path d="M11 20v-8l5 5 5-5v8"/></svg>
+        <span>MIRSA</span>
+    </a>
+    <nav class="site-nav" id="site-nav" aria-label="Website">
+        <a href="#what">What it is</a>
+        <a href="#how">How we work</a>
+        <a href="#features">Features</a>
+        <a href="#trust">Trust</a>
+        <a href="#feedback">Feedback</a>
+        <a href="#faq">FAQ</a>
+    </nav>
+    <div class="header-actions">
+        <a class="btn ghost" href="login.html">Sign in</a>
+        <a class="btn primary" href="app.html" data-app-link>Open the demo</a>
+        <button type="button" class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav"><span></span><span></span></button>
+    </div>
+</header>
+
+<main id="main">
+    <!-- HERO -->
+    <section class="hero" id="top">
+        <div class="hero-text">
+            <p class="eyebrow reveal"><i class="pulse-dot"></i>Early access &middot; Founded 2026</p>
+            <h1 class="reveal">Know what is happening in your network. <em>Act before it spreads.</em></h1>
+            <p class="lead reveal">MIRSA collects security events, ranks the risk, and walks your team from the first alert to a closed case. One calm screen instead of a wall of logs.</p>
+            <div class="hero-cta reveal">
+                <a class="btn primary big" href="app.html" data-app-link>Open the live demo</a>
+                <a class="btn ghost big" href="#how">See how it works</a>
+            </div>
+            <ul class="hero-points reveal">
+                <li>Approval-gated response</li>
+                <li>Plain-language alerts</li>
+                <li>Full audit trail</li>
+            </ul>
+            <p class="fine reveal">The demo runs on simulated data. Nothing in it is connected to a real network.</p>
+        </div>
+
+        <!-- Animated product preview (decorative; values are simulated) -->
+        <div class="hero-visual reveal" aria-hidden="true">
+            <div class="preview">
+                <div class="pv-bar"><i></i><i></i><i></i><span>Security Overview &middot; simulated</span></div>
+                <div class="pv-status">
+                    <div class="pv-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="t"/><circle cx="50" cy="50" r="42" class="v" id="pv-ring"/></svg><b id="pv-pct">100%</b></div>
+                    <div><strong id="pv-head">All systems at 100%</strong><small id="pv-sub">Monitoring live, no open alerts</small></div>
+                </div>
+                <div class="pv-chart" id="pv-chart"></div>
+                <ul class="pv-feed" id="pv-feed"></ul>
+            </div>
+            <div class="float-chip c1"><i class="dot-crit"></i>Critical alert raised</div>
+            <div class="float-chip c2"><i class="dot-ok"></i>Host isolated after approval</div>
+        </div>
+    </section>
+
+    <!-- WHAT IT IS -->
+    <section class="section" id="what">
+        <div class="section-head reveal">
+            <p class="eyebrow">What MIRSA is</p>
+            <h2>A security operations screen for teams without a security operations center.</h2>
+            <p>Most small and mid-sized companies have logs but no time to read them. MIRSA reads them for you, tells you what matters in plain words, and keeps a record of every decision.</p>
+        </div>
+        <div class="cards three">
+            <article class="card reveal"><span class="icon"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><h3>See everything</h3><p>Events from servers, workstations, switches, databases and firewalls in one live stream, filtered by severity.</p></article>
+            <article class="card reveal"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3L12 3z"/><path d="M12 10v4M12 17h.01"/></svg></span><h3>Understand the risk</h3><p>Detection rules turn raw events into ranked alerts. A single status score shows how healthy your environment is right now.</p></article>
+            <article class="card reveal"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="m9 12 2 2 4-4"/></svg></span><h3>Respond with confidence</h3><p>Each incident has a playbook. Blocking an address or isolating a host needs an explicit approval, then it is logged.</p></article>
+        </div>
+    </section>
+
+    <!-- FIGURES -->
+    <section class="figures reveal" aria-label="Platform at a glance">
+        <div><strong data-count="4">0</strong><span>Steps from alert to closed case</span></div>
+        <div><strong data-count="6">0</strong><span>Event types monitored out of the box</span></div>
+        <div><strong data-count="3">0</strong><span>Roles: viewer, analyst, admin</span></div>
+        <div><strong data-count="24" data-suffix="/7">0</strong><span>Live monitoring window</span></div>
+    </section>
+
+    <!-- HOW WE WORK -->
+    <section class="section" id="how">
+        <div class="section-head reveal">
+            <p class="eyebrow">How we work</p>
+            <h2>From first event to closed case, in four steps.</h2>
+        </div>
+        <ol class="steps">
+            <li class="step reveal"><span class="num">01</span><h3>Connect</h3><p>Lightweight agents ship security logs to MIRSA over an authenticated API. You choose what is sent.</p></li>
+            <li class="step reveal"><span class="num">02</span><h3>Detect</h3><p>Rules watch for patterns such as repeated failed logins or access to restricted systems, and raise alerts with severity.</p></li>
+            <li class="step reveal"><span class="num">03</span><h3>Respond</h3><p>Open an incident, follow the playbook, and approve containment: block an address, isolate a host or disable an account.</p></li>
+            <li class="step reveal"><span class="num">04</span><h3>Report</h3><p>Close the case with an outcome and download a report. Every action stays in the audit log.</p></li>
+        </ol>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section" id="features">
+        <div class="section-head reveal">
+            <p class="eyebrow">Features</p>
+            <h2>Built for the people who actually read the alerts.</h2>
+        </div>
+        <div class="cards six">
+            <article class="card reveal"><h3>Live system status</h3><p>One percentage for assets, detection, threats and response, with a breakdown of what is pulling it down.</p></article>
+            <article class="card reveal"><h3>Drill-down activity charts</h3><p>Open any hour or day to see severity split, busiest minutes, top sources and top targets.</p></article>
+            <article class="card reveal"><h3>Detection rules</h3><p>Write rules with a window, a threshold and a cooldown so alerts stay useful rather than noisy.</p></article>
+            <article class="card reveal"><h3>Incident playbooks</h3><p>Guided steps for investigation and containment, with approvals and a written outcome at the end.</p></article>
+            <article class="card reveal"><h3>Asset inventory</h3><p>Know which servers, workstations and devices are online, degraded, offline or isolated.</p></article>
+            <article class="card reveal"><h3>Exports and reports</h3><p>Download events, alerts, assets and case reports as CSV or text for audits and reviews.</p></article>
+        </div>
+    </section>
+
+    <!-- TRUST -->
+    <section class="section" id="trust">
+        <div class="section-head reveal">
+            <p class="eyebrow">Why trust us</p>
+            <h2>Security software should be strict about its own security, and honest about its stage.</h2>
+        </div>
+        <div class="trust-grid">
+            <article class="trust reveal"><h3>Honest data</h3><p>Anything simulated is labeled as simulated. We do not claim detections we did not make.</p></article>
+            <article class="trust reveal"><h3>Passwords done properly</h3><p>Passwords are hashed with scrypt and sign-in is rate limited. Sessions use signed tokens.</p></article>
+            <article class="trust reveal"><h3>Least privilege</h3><p>Viewer, analyst and admin roles decide who can read, triage or contain.</p></article>
+            <article class="trust reveal"><h3>Human in the loop</h3><p>Containment never runs by surprise. Each action needs an approval and is recorded.</p></article>
+            <article class="trust reveal"><h3>Complete audit log</h3><p>Sign-ins, approvals, rule changes and case closures are written to an audit trail.</p></article>
+            <article class="trust reveal"><h3>Open about status</h3><p>MIRSA is in early access. We list what is built and what is planned, and we do not claim certifications we do not hold.</p></article>
+        </div>
+    </section>
+
+    <!-- FEEDBACK -->
+    <section class="section" id="feedback">
+        <div class="section-head reveal">
+            <p class="eyebrow">Client feedback</p>
+            <h2>What early evaluators are telling us.</h2>
+            <p class="note-box">These three quotes are placeholders that show the layout. Replace them with real, approved client feedback before this page goes public.</p>
+        </div>
+        <div class="cards three">
+            <figure class="quote reveal"><blockquote>"I can finally tell in ten seconds whether today is a normal day or not."</blockquote><figcaption><b>Head of IT</b><span>Sample feedback &middot; regional services company</span></figcaption></figure>
+            <figure class="quote reveal"><blockquote>"The playbook told my junior analyst exactly what to do next, and who had approved it."</blockquote><figcaption><b>Security lead</b><span>Sample feedback &middot; software company</span></figcaption></figure>
+            <figure class="quote reveal"><blockquote>"Reports for the auditors took minutes instead of an afternoon."</blockquote><figcaption><b>Operations manager</b><span>Sample feedback &middot; healthcare administration</span></figcaption></figure>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section narrow" id="faq">
+        <div class="section-head reveal">
+            <p class="eyebrow">Questions</p>
+            <h2>Straight answers.</h2>
+        </div>
+        <div class="faq reveal">
+            <details><summary>Is the demo using real data?</summary><p>No. The demo generates simulated events every few seconds so you can explore the product. It is not connected to any real network.</p></details>
+            <details><summary>Does MIRSA block attacks automatically?</summary><p>Not by default. MIRSA recommends containment steps and carries them out only after an authorized person approves. In this prototype the actions are simulated.</p></details>
+            <details><summary>What do I need to connect my systems?</summary><p>A small agent on each system sends logs to the MIRSA API with its own key. The backend, agent and API are built; production hardening such as HTTPS is part of deployment.</p></details>
+            <details><summary>Which certifications do you hold?</summary><p>None yet. MIRSA is in early access and we will list any certification here only when it is real.</p></details>
+            <details><summary>How do I get started?</summary><p>Open the demo to see the product, then contact us to talk about your environment.</p></details>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta reveal">
+        <h2>See your security posture in one screen.</h2>
+        <p>Explore the live demo now, or tell us about your environment.</p>
+        <div class="hero-cta">
+            <a class="btn primary big" href="app.html" data-app-link>Open the live demo</a>
+            <a class="btn ghost big" href="mailto:hello@mirsa.example">Contact MIRSA</a>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <div class="brand"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l11 4v8c0 7-4.5 11.5-11 14C9.5 26.5 5 22 5 15V7l11-4z"/><path d="M11 20v-8l5 5 5-5v8"/></svg><span>MIRSA</span></div>
+    <p>Security monitoring and incident response. Founded 2026. Early access.</p>
+    <nav aria-label="Footer"><a href="#what">What it is</a><a href="#how">How we work</a><a href="#trust">Trust</a><a href="app.html" data-app-link>Demo</a></nav>
+</footer>
+</body>
+</html>

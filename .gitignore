@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+*.db
+*.db-wal
+*.db-shm
+.env
+.pytest_cache/
+.DS_Store
+# local backups made during development
+frontend/backup-*/

@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#070C16">
+    <meta name="description" content="MIRSA Security Monitoring and Threat Intelligence Platform.">
+
+    <title>MIRSA | Security Overview</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/style.css">
+    <script>
+        // Browsers without cross-page view transitions get a simple fade instead (see style.css and dashboard.js)
+        if (!("PageRevealEvent" in window)) document.documentElement.classList.add("vt-fallback");
+    </script>
+    <script src="./js/insights.js" defer></script>
+    <script src="./js/dashboard.js" defer></script>
+</head>
+
+<body>
+
+<div class="ambient" aria-hidden="true"><span></span><span></span></div>
+
+<a href="#main" class="skip-link">Skip to content</a>
+
+<div class="app">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary">
+
+        <a class="logo" href="index.html" title="Back to the MIRSA website">
+            <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M16 3l11 4v8c0 7-4.5 11.5-11 14C9.5 26.5 5 22 5 15V7l11-4z"/>
+                <path d="M11 20v-8l5 5 5-5v8"/>
+            </svg>
+            <div>
+                <h1>MIRSA</h1>
+                <p>Security Intelligence Platform</p>
+            </div>
+        </a>
+
+        <nav class="navigation" aria-label="Main navigation">
+            <span class="nav-indicator" id="nav-indicator" aria-hidden="true"></span>
+            <p class="nav-group">Monitoring</p>
+            <a href="#overview" class="nav-item" data-view="overview" aria-current="page">Overview</a>
+            <a href="#events" class="nav-item" data-view="events">Security Events</a>
+            <a href="#threats" class="nav-item" data-view="threats">Threat Detection</a>
+            <a href="#rules" class="nav-item" data-view="rules">Detection Rules</a>
+            <a href="#alerts" class="nav-item" data-view="alerts">Alerts <span class="nav-count" id="nav-alert-count">0</span></a>
+
+            <p class="nav-group">Infrastructure</p>
+            <a href="#assets" class="nav-item" data-view="assets">Assets</a>
+            <a href="#vulnerabilities" class="nav-item" data-view="vulnerabilities">Vulnerabilities</a>
+
+            <p class="nav-group">Intelligence</p>
+            <a href="#incidents" class="nav-item" data-view="incidents">Incidents</a>
+            <a href="#containment" class="nav-item" data-view="containment">Containment</a>
+            <a href="#intelligence" class="nav-item" data-view="intelligence">Threat Intelligence</a>
+
+            <p class="nav-group">Management</p>
+            <a href="#reports" class="nav-item" data-view="reports">Reports</a>
+            <a href="#settings" class="nav-item" data-view="settings">Settings</a>
+
+            <p class="nav-group">Company</p>
+            <a href="#about" class="nav-item" data-view="about">About MIRSA</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>MIRSA Security Platform</p>
+            <p>Frontend Prototype v1.8</p>
+            <a class="back-link" href="index.html">&larr; Back to website</a>
+        </div>
+    </aside>
+
+    <div class="scrim" id="scrim" hidden></div>
+
+    <!-- ================= MAIN COLUMN ================= -->
+    <div class="main-column">
+
+        <header class="topbar">
+
+            <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+
+            <div class="page-title">
+                <h2 id="page-title">Security Overview</h2>
+                <p id="page-subtitle">Monitor and manage your security environment.</p>
+            </div>
+
+            <div class="search">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
+                <label for="search-input" class="sr-only">Search events and alerts</label>
+                <input type="search" id="search-input" placeholder="Search events and alerts" autocomplete="off">
+                <kbd class="kbd" aria-hidden="true">/</kbd>
+                <div class="search-results" id="search-results" hidden></div>
+            </div>
+
+            <div class="topbar-actions">
+                <time class="clock" id="current-time"></time>
+
+                <div class="notif-wrap">
+                    <button class="icon-btn" id="notif-btn" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notif-panel">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+                        <span class="badge" id="notif-count" hidden>0</span>
+                    </button>
+                    <div class="popover" id="notif-panel" hidden>
+                        <div class="popover-header">
+                            <h3>Notifications</h3>
+                            <button class="link-btn" id="notif-mark-read" type="button">Mark all read</button>
+                        </div>
+                        <ul class="notif-list" id="notif-list"></ul>
+                    </div>
+                </div>
+
+                <button class="icon-btn" id="refresh-btn" type="button" aria-label="Refresh dashboard">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>
+                </button>
+
+                <div class="notif-wrap">
+                    <button type="button" class="admin-label" id="account-btn" aria-expanded="false" aria-controls="account-panel">Administrator</button>
+                    <div class="popover account-panel" id="account-panel" hidden>
+                        <div class="popover-header"><h3>Administrator</h3><span class="tag">Simulated</span></div>
+                        <dl class="detail-list account-details">
+                            <dt>Role</dt><dd>Administrator</dd>
+                            <dt>Sign-in</dt><dd>No real login yet. The backend will add accounts and roles.</dd>
+                            <dt>Search</dt><dd><kbd>/</kbd> focuses the search box</dd>
+                            <dt>Close</dt><dd><kbd>Esc</kbd> closes menus and dialogs</dd>
+                        </dl>
+                        <div class="account-actions"><button type="button" class="btn" disabled title="Needs the backend">Sign out</button></div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Overall system status: computed from assets, detection, open threats and response -->
+        <section class="status-banner" id="status-banner" data-state="ok" aria-label="Overall system status">
+            <div class="sb-ring" aria-hidden="true">
+                <svg viewBox="0 0 100 100"><circle class="sb-track" cx="50" cy="50" r="42"></circle><circle class="sb-value" id="sb-ring" cx="50" cy="50" r="42"></circle></svg>
+                <strong id="sb-percent">--</strong>
+            </div>
+            <div class="sb-text" aria-live="polite">
+                <h2 id="sb-headline">Checking systems...</h2>
+                <p id="sb-detail">Calculating overall status.</p>
+            </div>
+            <ul class="sb-parts" id="sb-parts" aria-label="Status by area"></ul>
+            <button type="button" class="btn" id="sb-details-btn">View breakdown</button>
+        </section>
+
+        <div class="sim-banner" role="note">
+            Prototype environment. All security events and monitoring data are simulated and not connected to real infrastructure.
+        </div>
+
+        <div class="ticker" role="status" aria-label="Latest simulated events">
+            <span class="ticker-label">Live feed</span>
+            <div class="ticker-line" id="ticker-line"></div>
+        </div>
+
+        <main class="content" id="main" tabindex="-1">
+
+            <!-- ============ 1. OVERVIEW ============ -->
+            <section class="view" id="view-overview" aria-label="Security overview">
+
+                <div class="view-meta">
+                    <span class="live-badge" id="feed-status">Live (simulated)</span>
+                    <span class="muted" id="last-refreshed">Last refreshed: --</span>
+                    <div class="sim-controls">
+                        <span class="muted" id="sim-status" aria-live="polite"></span>
+                        <button type="button" class="btn sim" id="sim-run-btn">Run attack simulation</button>
+                    </div>
+                </div>
+
+                <div class="stat-grid">
+                    <article class="stat-card tone-indigo">
+                        <h3>Total Security Events</h3>
+                        <div class="stat-value" id="total-events">0</div>
+                        <span class="stat-note">Lifetime event counter</span>
+                        <svg class="spark" id="spark-total" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"></svg>
+                    </article>
+                    <article class="stat-card tone-brass">
+                        <h3>Active Alerts</h3>
+                        <div class="stat-value" id="active-alerts">0</div>
+                        <span class="stat-note">Unresolved alerts</span>
+                        <svg class="spark" id="spark-alerts" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"></svg>
+                    </article>
+                    <article class="stat-card tone-red">
+                        <h3>Critical Threats</h3>
+                        <div class="stat-value" id="critical-threats">0</div>
+                        <span class="stat-note">Critical unresolved alerts</span>
+                        <svg class="spark" id="spark-critical" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"></svg>
+                    </article>
+                    <article class="stat-card tone-teal">
+                        <h3>Monitored Assets</h3>
+                        <div class="stat-value" id="monitored-assets">0</div>
+                        <span class="stat-note" id="assets-note">Systems monitored</span>
+                    </article>
+                </div>
+
+                <div class="grid grid-main">
+                    <article class="panel">
+                        <div class="panel-header">
+                            <div><h3>Security Activity</h3><p id="activity-subtitle">Simulated events per hour. Select any bar for details.</p></div>
+                            <div class="seg" role="group" aria-label="Chart range">
+                                <button type="button" class="seg-btn" data-range="24h" aria-pressed="true">24 hours</button>
+                                <button type="button" class="seg-btn" data-range="7d" aria-pressed="false">7 days</button>
+                                <button type="button" class="seg-btn" data-range="30d" aria-pressed="false">30 days</button>
+                            </div>
+                        </div>
+                        <div class="activity-stats" id="activity-stats"></div>
+                        <div class="chart-wrap">
+                            <div class="chart-host" id="activity-chart"></div>
+                            <div class="chart-tooltip" id="chart-tooltip" role="status" hidden></div>
+                        </div>
+                        <div class="legend">
+                            <span><i class="dot lg-low"></i>Normal</span>
+                            <span><i class="dot lg-high"></i>Elevated</span>
+                            <span><i class="dot lg-peak"></i>Peak</span>
+                            <span><i class="dot lg-now"></i>Current period</span>
+                            <span><i class="dot lg-risk"></i>Critical + High share</span>
+                            <span><i class="dash"></i>Average</span>
+                        </div>
+                    </article>
+
+                    <article class="panel">
+                        <div class="panel-header">
+                            <div><h3>Network Radar</h3><p>Recent simulated sources by severity.</p></div>
+                        </div>
+                        <div class="radar" id="radar" role="img" aria-label="Radar showing sources of recent simulated events">
+                            <div class="radar-ring r1"></div><div class="radar-ring r2"></div><div class="radar-ring r3"></div>
+                            <div class="radar-axis"></div>
+                            <div class="radar-sweep"></div>
+                        </div>
+                        <p class="radar-readout" id="radar-readout" aria-live="off">Starting sweep...</p>
+                        <p class="note radar-note">Bright dots are recent simulated events: inner ring internal, outer ring external. Faint dots are monitored assets, found as the sweep passes. Hover a dot for details.</p>
+                    </article>
+                </div>
+
+                <div class="grid grid-main">
+                    <article class="panel">
+                        <div class="panel-header">
+                            <div><h3>Network Throughput</h3><p>Simulated traffic, updated every second.</p></div>
+                            <strong class="live-figure" id="traffic-value">-- Mbps</strong>
+                        </div>
+                        <div class="chart-host short" id="traffic-chart"></div>
+                    </article>
+
+                    <article class="panel">
+                        <div class="panel-header">
+                            <div><h3>Security Posture</h3><p>Calculated from unresolved alerts.</p></div>
+                        </div>
+                        <div class="posture">
+                            <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+                                <circle class="ring-track" cx="50" cy="50" r="42"></circle>
+                                <circle class="ring-value" id="posture-ring" cx="50" cy="50" r="42"></circle>
+                            </svg>
+                            <div class="posture-text">
+                                <strong id="posture-score">0</strong>
+                                <span id="posture-label">Calculating...</span>
+                            </div>
+                        </div>
+                        <p class="note">A prototype calculation, not a validated assessment. Resolve alerts to see it change.</p>
+                    </article>
+                </div>
+
+                <div class="grid grid-even">
+                    <article class="panel">
+                        <div class="panel-header">
+                            <div><h3>Event Severity Distribution</h3><p>Events categorized by severity.</p></div>
+                        </div>
+                        <div class="bars" id="severity-bars"></div>
+                    </article>
+
+                    <article class="panel">
+                        <div class="panel-header">
+                            <div><h3>System Health</h3><p>Simulated component response times.</p></div>
+                            <span class="tag">Simulated</span>
+                        </div>
+                        <ul class="health-list">
+                            <li class="health-item"><span>Log Collection</span><span class="health-meta"><span class="health-ms" id="health-log">--</span><span class="health-status">Operational</span></span></li>
+                            <li class="health-item"><span>Detection Engine</span><span class="health-meta"><span class="health-ms" id="health-engine">--</span><span class="health-status">Operational</span></span></li>
+                            <li class="health-item"><span>Database</span><span class="health-meta"><span class="health-ms" id="health-db">--</span><span class="health-status">Operational</span></span></li>
+                            <li class="health-item"><span>API Connection</span><span class="health-meta"><span class="health-ms" id="health-api">--</span><span class="health-status">Operational</span></span></li>
+                        </ul>
+                        <p class="note">These components are not built yet. Values are placeholders until the backend exists.</p>
+                    </article>
+                </div>
+
+                <div class="grid grid-main">
+                    <article class="panel">
+                        <div class="panel-header">
+                            <div><h3>Recent Alerts</h3><p>Select an alert to investigate it.</p></div>
+                            <a href="#alerts" class="link-btn">Manage alerts</a>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Detection</th><th scope="col">Source IP</th><th scope="col">Target</th>
+                                        <th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="overview-alerts-body"></tbody>
+                            </table>
+                        </div>
+                    </article>
+
+                    <article class="panel">
+                        <div class="panel-header">
+                            <div><h3>Recent Security Events</h3><p>Select an event for details.</p></div>
+                            <a href="#events" class="link-btn">View all</a>
+                        </div>
+                        <ul id="overview-event-list" class="event-list"></ul>
+                    </article>
+                </div>
+            </section>
+
+            <!-- ============ 2. EVENTS ============ -->
+            <section class="view" id="view-events" aria-label="Security events" hidden>
+                <article class="panel">
+                    <div class="panel-header">
+                        <div><h3>Security Event Stream</h3><p>Incoming simulated security activity.</p></div>
+                        <span class="live-badge" data-feed-badge>Live (simulated)</span>
+                    </div>
+                    <div class="toolbar"><span class="muted" id="events-count">Showing events</span></div>
+                    <div class="chip-row" role="group" aria-label="Filter events by severity">
+                        <button type="button" class="chip" data-filter-group="events" data-filter-value="all" aria-pressed="true">All</button>
+                        <button type="button" class="chip" data-filter-group="events" data-filter-value="Critical" aria-pressed="false">Critical</button>
+                        <button type="button" class="chip" data-filter-group="events" data-filter-value="High" aria-pressed="false">High</button>
+                        <button type="button" class="chip" data-filter-group="events" data-filter-value="Medium" aria-pressed="false">Medium</button>
+                        <button type="button" class="chip" data-filter-group="events" data-filter-value="Low" aria-pressed="false">Low</button>
+                    </div>
+                    <ul id="events-view-list" class="event-list"></ul>
+                </article>
+            </section>
+
+            <!-- ============ 3. THREATS ============ -->
+            <section class="view" id="view-threats" aria-label="Threat detection" hidden>
+                <div class="stat-grid stat-grid-3">
+                    <article class="stat-card">
+                        <h3>Event Categories</h3>
+                        <div class="stat-value" id="threat-category-count">6</div>
+                        <span class="stat-note">Simulated detection categories</span>
+                    </article>
+                    <article class="stat-card">
+                        <h3>Known Event Sources</h3>
+                        <div class="stat-value" id="threat-source-count">--</div>
+                        <span class="stat-note">Observed source addresses</span>
+                    </article>
+                    <article class="stat-card">
+                        <h3>Detection Engine</h3>
+                        <div class="stat-value stat-text">Simulated</div>
+                        <span class="stat-note">Frontend demonstration</span>
+                    </article>
+                </div>
+
+                <div class="grid grid-even">
+                    <article class="panel">
+                        <div class="panel-header"><div><h3>Event Classification</h3><p>Most frequently observed event types.</p></div></div>
+                        <div class="bars" id="classification-bars"></div>
+                    </article>
+                    <article class="panel">
+                        <div class="panel-header"><div><h3>Top Event Sources</h3><p>Most frequently observed source IPs.</p></div></div>
+                        <div class="bars" id="source-bars"></div>
+                    </article>
+                </div>
+
+                <article class="panel">
+                    <div class="panel-header"><div><h3>Detection Coverage</h3><p>Categories covered by the prototype.</p></div></div>
+                    <ul class="settings-list">
+                        <li><div><strong>Authentication monitoring</strong><p>Failed login attempts and unauthorized access.</p></div><span class="tag">Simulated</span></li>
+                        <li><div><strong>Network monitoring</strong><p>Unrecognized connections and firewall activity.</p></div><span class="tag">Simulated</span></li>
+                        <li><div><strong>Configuration monitoring</strong><p>Administrative and configuration changes.</p></div><span class="tag">Simulated</span></li>
+                    </ul>
+                </article>
+            </section>
+
+            <!-- ============ 4. ALERTS ============ -->
+            <section class="view" id="view-alerts" aria-label="Security alerts" hidden>
+                <article class="panel">
+                    <div class="panel-header">
+                        <div><h3>Security Alerts</h3><p>Review, investigate and resolve alerts.</p></div>
+                        <span class="tag" id="alerts-count">Alerts</span>
+                    </div>
+                    <div class="toolbar">
+                        <div class="chip-row" role="group" aria-label="Filter alerts by severity">
+                            <button type="button" class="chip" data-filter-group="alerts" data-filter-value="all" aria-pressed="true">All severities</button>
+                            <button type="button" class="chip" data-filter-group="alerts" data-filter-value="Critical" aria-pressed="false">Critical</button>
+                            <button type="button" class="chip" data-filter-group="alerts" data-filter-value="High" aria-pressed="false">High</button>
+                            <button type="button" class="chip" data-filter-group="alerts" data-filter-value="Medium" aria-pressed="false">Medium</button>
+                            <button type="button" class="chip" data-filter-group="alerts" data-filter-value="Low" aria-pressed="false">Low</button>
+                        </div>
+                        <label class="select-label">Status
+                            <select id="alert-status-filter">
+                                <option value="all">All statuses</option>
+                                <option value="Open">Open</option>
+                                <option value="Investigating">Investigating</option>
+                                <option value="Resolved">Resolved</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Detection</th><th scope="col">Source IP</th><th scope="col">Target</th>
+                                    <th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="alerts-body"></tbody>
+                        </table>
+                    </div>
+                </article>
+            </section>
+
+            <!-- ============ 5. ASSETS ============ -->
+            <section class="view" id="view-assets" aria-label="Monitored assets" hidden>
+                <div class="stat-grid">
+                    <article class="stat-card"><h3>Online Assets</h3><div class="stat-value" id="assets-online">0</div><span class="stat-note">Operational</span></article>
+                    <article class="stat-card"><h3>Degraded Assets</h3><div class="stat-value" id="assets-degraded">0</div><span class="stat-note">Require attention</span></article>
+                    <article class="stat-card"><h3>Offline Assets</h3><div class="stat-value" id="assets-offline">0</div><span class="stat-note">Not responding</span></article>
+                    <article class="stat-card"><h3>Isolated Assets</h3><div class="stat-value" id="assets-isolated">0</div><span class="stat-note">Contained by a response</span></article>
+                </div>
+                <article class="panel">
+                    <div class="panel-header">
+                        <div><h3>Asset Inventory</h3><p>Simulated monitored infrastructure.</p></div>
+                        <span class="tag" id="assets-count">Assets</span>
+                    </div>
+                    <div class="toolbar">
+                        <div class="chip-row" role="group" aria-label="Filter assets by status">
+                            <button type="button" class="chip" data-filter-group="assetStatus" data-filter-value="all" aria-pressed="true">All</button>
+                            <button type="button" class="chip" data-filter-group="assetStatus" data-filter-value="Online" aria-pressed="false">Online</button>
+                            <button type="button" class="chip" data-filter-group="assetStatus" data-filter-value="Degraded" aria-pressed="false">Degraded</button>
+                            <button type="button" class="chip" data-filter-group="assetStatus" data-filter-value="Offline" aria-pressed="false">Offline</button>
+                            <button type="button" class="chip" data-filter-group="assetStatus" data-filter-value="Isolated" aria-pressed="false">Isolated</button>
+                        </div>
+                        <label class="select-label"><span class="sr-only">Search assets</span>
+                            <input type="text" id="asset-search" placeholder="Search name, type or IP" maxlength="40" autocomplete="off">
+                        </label>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr><th scope="col">Asset</th><th scope="col">Type</th><th scope="col">IP address</th><th scope="col">Status</th><th scope="col">Last seen</th></tr>
+                            </thead>
+                            <tbody id="assets-body"></tbody>
+                        </table>
+                    </div>
+                </article>
+            </section>
+
+            <!-- ============ 6. REPORTS ============ -->
+            <section class="view" id="view-reports" aria-label="Security reports" hidden>
+                <div class="stat-grid stat-grid-3">
+                    <article class="stat-card"><h3>Events held</h3><div class="stat-value" id="report-events">0</div><span class="stat-note">In the 8-event history</span></article>
+                    <article class="stat-card"><h3>Alerts held</h3><div class="stat-value" id="report-alerts">0</div><span class="stat-note">Up to 30 alerts</span></article>
+                    <article class="stat-card"><h3>Cases and rules</h3><div class="stat-value" id="report-cases">0</div><span class="stat-note">Incident cases plus rules</span></article>
+                </div>
+                <div class="card-grid">
+                    <article class="panel">
+                        <div class="panel-header"><div><h3>Security Events</h3><p>Timestamps, severity, source IPs and targets.</p></div></div>
+                        <button type="button" class="btn primary" id="export-events-btn">Export events (CSV)</button>
+                    </article>
+                    <article class="panel">
+                        <div class="panel-header"><div><h3>Security Alerts</h3><p>Detections, severity, status, outcome and sources.</p></div></div>
+                        <button type="button" class="btn primary" id="export-alerts-btn">Export alerts (CSV)</button>
+                    </article>
+                    <article class="panel">
+                        <div class="panel-header"><div><h3>Asset Inventory</h3><p>Every monitored asset with its current status.</p></div></div>
+                        <button type="button" class="btn primary" id="export-assets-btn">Export assets (CSV)</button>
+                    </article>
+                    <article class="panel">
+                        <div class="panel-header"><div><h3>Incident Cases</h3><p>Cases with status, owner, playbook progress and outcome.</p></div></div>
+                        <button type="button" class="btn primary" id="export-incidents-btn">Export incidents (CSV)</button>
+                    </article>
+                    <article class="panel">
+                        <div class="panel-header"><div><h3>Detection Rules</h3><p>Rule conditions and how often each has fired.</p></div></div>
+                        <button type="button" class="btn primary" id="export-rules-btn">Export rules (CSV)</button>
+                    </article>
+                    <article class="panel">
+                        <div class="panel-header"><div><h3>Security Summary</h3><p>A one-page text summary of posture, alerts, cases and containment.</p></div></div>
+                        <button type="button" class="btn primary" id="export-summary-btn">Download summary (TXT)</button>
+                    </article>
+                </div>
+                <p class="note">Reports contain simulated frontend data from this browser session. Persistent and scheduled reporting will require the backend.</p>
+            </section>
+
+            <!-- ============ 7. SETTINGS ============ -->
+            <section class="view" id="view-settings" aria-label="Dashboard settings" hidden>
+                <article class="panel">
+                    <div class="panel-header"><div><h3>Dashboard Preferences</h3><p>Saved in this browser only.</p></div></div>
+                    <ul class="settings-list">
+                        <li>
+                            <div><strong>Live event feed</strong><p>Generate a simulated event every 3 seconds.</p></div>
+                            <label class="switch"><input type="checkbox" id="setting-live-feed" checked><span class="slider"></span><span class="sr-only">Live event feed</span></label>
+                        </li>
+                        <li>
+                            <div><strong>Security notifications</strong><p>Notify on High and Critical events.</p></div>
+                            <label class="switch"><input type="checkbox" id="setting-notify" checked><span class="slider"></span><span class="sr-only">Security notifications</span></label>
+                        </li>
+                        <li>
+                            <div><strong>24-hour clock</strong><p>Show time in the 24-hour format.</p></div>
+                            <label class="switch"><input type="checkbox" id="setting-clock24"><span class="slider"></span><span class="sr-only">24-hour clock</span></label>
+                        </li>
+                    </ul>
+                </article>
+
+                <article class="panel">
+                    <div class="panel-header"><div><h3>Data Management</h3><p>Clears the event history and notifications. Seeded alerts and assets are not reset.</p></div></div>
+                    <button type="button" class="btn" id="clear-data-btn">Clear event history</button>
+                </article>
+
+                <article class="panel">
+                    <div class="panel-header"><div><h3>Platform Information</h3><p>Current prototype environment.</p></div></div>
+                    <dl class="detail-list">
+                        <dt>Platform</dt><dd>MIRSA</dd>
+                        <dt>Version</dt><dd>1.8</dd>
+                        <dt>Environment</dt><dd>Frontend prototype</dd>
+                        <dt>Backend</dt><dd>Not connected</dd>
+                        <dt>Database</dt><dd>Not connected</dd>
+                        <dt>Event source</dt><dd>Simulated JavaScript generator</dd>
+                    </dl>
+                </article>
+            </section>
+
+            <!-- ============ 8. ABOUT ============ -->
+            <!-- EDIT THIS SECTION: replace the founding year, contact email and any wording with your real company details. -->
+            <section class="view" id="view-about" aria-label="About MIRSA" hidden>
+
+                <article class="about-hero">
+                    <h3>Security visibility for organizations that cannot afford blind spots.</h3>
+                    <p>MIRSA is a cybersecurity monitoring and threat intelligence platform. We are building one place where a company can see its security events, understand its risk and respond with confidence.</p>
+                </article>
+
+                <div class="facts">
+                    <div class="fact"><span>Founded</span><strong>2026</strong></div>
+                    <div class="fact"><span>Focus</span><strong>Security monitoring</strong></div>
+                    <div class="fact"><span>Delivery model</span><strong>Managed service</strong></div>
+                    <div class="fact"><span>Current stage</span><strong>Prototype</strong></div>
+                </div>
+
+                <div class="grid grid-even">
+                    <article class="panel">
+                        <div class="panel-header"><div><h3>Our mission</h3></div></div>
+                        <p class="prose">To make professional security monitoring accessible to businesses of every size, so that suspicious activity is noticed early and explained clearly.</p>
+                    </article>
+                    <article class="panel">
+                        <div class="panel-header"><div><h3>Our vision</h3></div></div>
+                        <p class="prose">To become a trusted monitoring partner that companies deploy inside their own environments and rely on every day.</p>
+                    </article>
+                </div>
+
+                <article class="panel">
+                    <div class="panel-header"><div><h3>What we are building</h3><p>The platform is under development. Everything below is planned unless marked otherwise.</p></div></div>
+                    <div class="card-grid">
+                        <div class="info-card"><strong>Log collection</strong><p>Lightweight agents that gather security logs from servers, workstations and network devices.</p><span class="tag">Planned</span></div>
+                        <div class="info-card"><strong>Threat detection</strong><p>A detection engine that spots unusual logins, unauthorized access and suspicious connections.</p><span class="tag">Planned</span></div>
+                        <div class="info-card"><strong>Alerting and investigation</strong><p>Severity-ranked alerts with a clear history, so analysts can investigate and close incidents.</p><span class="tag">Prototype</span></div>
+                        <div class="info-card"><strong>Reporting and client management</strong><p>Reports and separate workspaces for each client company.</p><span class="tag">Planned</span></div>
+                    </div>
+                </article>
+
+                <article class="panel">
+                    <div class="panel-header"><div><h3>How we work</h3></div></div>
+                    <div class="card-grid">
+                        <div class="info-card"><strong>Clarity</strong><p>Show what is happening and why it matters, without inflated numbers.</p></div>
+                        <div class="info-card"><strong>Honesty</strong><p>Simulated data is always labeled. We never claim a detection we did not make.</p></div>
+                        <div class="info-card"><strong>Restraint</strong><p>Alerts should earn attention. Fewer, better signals beat noise.</p></div>
+                    </div>
+                </article>
+
+                <article class="panel">
+                    <div class="panel-header"><div><h3>Roadmap</h3><p>The order we are building in.</p></div></div>
+                    <ol class="timeline">
+                        <li class="done"><strong>Frontend prototype</strong><p>Dashboard, alert triage, assets and reporting views. Complete.</p></li>
+                        <li><strong>Python backend and API</strong><p>FastAPI service with a PostgreSQL database.</p></li>
+                        <li><strong>Log ingestion and agents</strong><p>Collect real logs from company systems.</p></li>
+                        <li><strong>Detection engine and alert processing</strong><p>Rules and correlation that raise real alerts.</p></li>
+                        <li><strong>Multi-client service</strong><p>Authentication, client workspaces and reporting.</p></li>
+                    </ol>
+                </article>
+
+                <article class="panel contact">
+                    <div>
+                        <h3>Interested in early access?</h3>
+                        <p class="muted">Tell us about your environment and we will get back to you.</p>
+                    </div>
+                    <a class="btn primary" href="mailto:hello@mirsa.example">Contact MIRSA</a>
+                </article>
+            </section>
+
+            <!-- ============ 8b. DETECTION RULES ============ -->
+            <section class="view" id="view-rules" aria-label="Detection rules" hidden>
+                <article class="panel">
+                    <div class="panel-header">
+                        <div><h3>Detection Rules</h3><p>Rules run on the simulated event stream in your browser. They are the design for the future detection engine.</p></div>
+                        <span class="tag" id="rules-count">Rules</span>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Enabled</th><th scope="col">Rule</th><th scope="col">Condition</th>
+                                    <th scope="col">Alert severity</th><th scope="col">Triggered</th><th scope="col"><span class="sr-only">Actions</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="rules-body"></tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <article class="panel">
+                    <div class="panel-header"><div><h3>Create a rule</h3><p>Raise an alert when an event type repeats within a time window.</p></div></div>
+                    <form class="rule-form" id="rule-form">
+                        <label>Rule name<input type="text" id="rule-name" required maxlength="60" placeholder="e.g. Repeated failed logins"></label>
+                        <label>Event type<select id="rule-event"></select></label>
+                        <label>Count<input type="number" id="rule-threshold" min="1" max="50" value="3" required></label>
+                        <label>Within (seconds)<input type="number" id="rule-window" min="5" max="300" value="60" required></label>
+                        <label>Grouped by
+                            <select id="rule-group">
+                                <option value="source">Same source IP</option>
+                                <option value="target">Same target</option>
+                                <option value="none">Any source</option>
+                            </select>
+                        </label>
+                        <label>Alert severity
+                            <select id="rule-severity">
+                                <option>Critical</option><option selected>High</option><option>Medium</option><option>Low</option>
+                            </select>
+                        </label>
+                        <button type="submit" class="btn primary">Add rule</button>
+                    </form>
+                    <p class="note">Tip: run the attack simulation on the Overview and watch the brute force rule fire. Rules are saved in this browser only.</p>
+                </article>
+            </section>
+
+            <!-- ============ 8c. INCIDENTS ============ -->
+            <section class="view" id="view-incidents" aria-label="Incidents" hidden>
+                <div class="stat-grid stat-grid-3">
+                    <article class="stat-card"><h3>Open Incidents</h3><div class="stat-value" id="incidents-open">0</div><span class="stat-note">Not yet closed</span></article>
+                    <article class="stat-card"><h3>Closed Incidents</h3><div class="stat-value" id="incidents-closed">0</div><span class="stat-note">This session</span></article>
+                    <article class="stat-card"><h3>Linked Alerts</h3><div class="stat-value" id="incidents-alerts">0</div><span class="stat-note">Grouped into cases</span></article>
+                </div>
+                <div class="case-layout">
+                    <article class="panel">
+                        <div class="panel-header"><div><h3>Cases</h3><p>Open one from any alert. Kept in this browser session only.</p></div></div>
+                        <ul class="case-list" id="incident-list"></ul>
+                    </article>
+                    <article class="panel" id="incident-detail"></article>
+                </div>
+            </section>
+
+            <!-- ============ 8d. CONTAINMENT ============ -->
+            <section class="view" id="view-containment" aria-label="Containment" hidden>
+                <div class="stat-grid stat-grid-3">
+                    <article class="stat-card"><h3>Blocked Addresses</h3><div class="stat-value" id="contain-ips-count">0</div><span class="stat-note">Dropped at the simulated firewall</span></article>
+                    <article class="stat-card"><h3>Isolated Hosts</h3><div class="stat-value" id="contain-hosts-count">0</div><span class="stat-note">Cut off from the network</span></article>
+                    <article class="stat-card"><h3>Disabled Accounts</h3><div class="stat-value" id="contain-accounts-count">0</div><span class="stat-note">Cannot log in</span></article>
+                </div>
+
+                <article class="panel">
+                    <div class="panel-header"><div><h3>Blocked addresses</h3><p>Traffic to and from these addresses is dropped. Try the attack simulation again after blocking its address.</p></div></div>
+                    <form class="inline-form" id="block-ip-form">
+                        <label class="sr-only" for="block-ip-input">IPv4 address to block</label>
+                        <input type="text" id="block-ip-input" inputmode="decimal" placeholder="e.g. 203.0.113.50" maxlength="15" autocomplete="off">
+                        <button type="submit" class="btn primary">Block address</button>
+                    </form>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th scope="col">Address</th><th scope="col">Blocked at</th><th scope="col">Case</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+                            <tbody id="blocked-ips-body"></tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <article class="panel">
+                    <div class="panel-header"><div><h3>Isolated hosts</h3><p>Isolate a host from a case playbook. Restoring it brings it back online.</p></div></div>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th scope="col">Host</th><th scope="col">Isolated at</th><th scope="col">Case</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+                            <tbody id="isolated-hosts-body"></tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <article class="panel">
+                    <div class="panel-header"><div><h3>Disabled accounts</h3><p>Accounts that cannot log in until they are re-enabled.</p></div></div>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th scope="col">Account</th><th scope="col">Disabled at</th><th scope="col">Case</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+                            <tbody id="disabled-accounts-body"></tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <p class="note">These controls are simulated. They change this dashboard only and are lost on reload. MIRSA is not connected to any firewall, host or directory. In the real product, an approved action will be sent to a monitoring agent or integration, and every action will be logged with who approved it.</p>
+            </section>
+
+            <!-- ============ 9. PLACEHOLDER ============ -->
+            <section class="view" id="view-placeholder" aria-label="Future module" hidden>
+                <article class="panel">
+                    <div class="empty-state big">
+                        <h3 id="placeholder-title">Module under development</h3>
+                        <p id="placeholder-text">This module will be developed in a future version of MIRSA.</p>
+                        <h4 class="subhead">Required components</h4>
+                        <ul class="needs-list" id="placeholder-needs"></ul>
+                        <p><span class="tag">Planned feature</span></p>
+                    </div>
+                </article>
+            </section>
+
+        </main>
+    </div>
+</div>
+
+<!-- ================= DETAIL DIALOG ================= -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <div><h3 id="modal-title">Details</h3><p id="modal-subtitle">Information</p></div>
+            <button class="icon-btn" id="modal-close" type="button" data-close-modal aria-label="Close dialog">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <dl class="detail-list" id="modal-body"></dl>
+        <div class="modal-extra" id="modal-extra" hidden></div>
+        <div class="modal-actions" id="modal-actions"></div>
+    </div>
+</div>
+
+<div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in | MIRSA</title>
+    <meta name="theme-color" content="#030308">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/portal.css">
+    <script src="./js/portal-common.js" defer></script>
+    <script src="./js/login.js" defer></script>
+</head>
+<body>
+<div class="orb a" aria-hidden="true"></div><div class="orb b" aria-hidden="true"></div>
+<main class="auth-wrap">
+    <form class="auth-card" id="login-form" autocomplete="on" novalidate>
+        <a class="brand" href="index.html" aria-label="MIRSA website">
+            <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l11 4v8c0 7-4.5 11.5-11 14C9.5 26.5 5 22 5 15V7l11-4z"/><path d="M11 20v-8l5 5 5-5v8"/></svg><span>MIRSA</span>
+        </a>
+        <h1>Sign in</h1>
+        <p class="sub">Owners, staff and client companies sign in here.</p>
+        <div class="field"><label for="username">Username</label><input id="username" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required></div>
+        <div class="field"><label for="password">Password</label><div class="pw"><input id="password" name="password" type="password" autocomplete="current-password" required><button type="button" id="toggle-pw" aria-label="Show password">Show</button></div></div>
+        <p class="form-error" id="form-error" role="alert"></p>
+        <button class="btn primary" type="submit" id="submit-btn">Sign in</button>
+        <p class="auth-note">You will land on the Owner console, your client portal, or the staff dashboard, depending on your account. After 5 wrong attempts sign-in pauses for a few minutes.</p>
+        <p class="auth-foot"><a href="index.html">&larr; Back to the website</a> &nbsp;&middot;&nbsp; <a href="app.html">Try the simulated demo</a></p>
+    </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "_note": "Hashes only. The passwords were given to the owner once and are not stored anywhere. Delete this file after first start if you like.",
+  "owner": {
+    "username": "melvin",
+    "display_name": "Melvin (Owner)",
+    "password_hash": "scrypt$7ceaec8068a5701589c0ba7693087257$368bdf2b0df115c52218561795d02a112607b9cd25d6bef280ae385b2d5c5ba6"
+  },
+  "demo_client": {
+    "company": "Northwind Logistics (demo)",
+    "username": "northwind.admin",
+    "display_name": "Northwind IT",
+    "password_hash": "scrypt$6fe4b94b04ae13a966c0a07c386caead$2a2f47b38b3ed9f8364462ebbe74f61a252c73a3e6967f27d42da0d8a4fe228f"
+  }
+}
