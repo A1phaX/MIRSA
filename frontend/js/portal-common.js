@@ -10,9 +10,9 @@ const MIRSA = (function () {
     const API = location.protocol.startsWith("http") ? "" : "http://localhost:8000";
     const TOKEN_KEY = "mirsa.token", USER_KEY = "mirsa.user";
     const store = {
-        get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
-        set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* storage blocked: stay signed in for this page only */ } },
-        del(k) { try { sessionStorage.removeItem(k); } catch (e) { /* ignore */ } }
+        get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+        set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage blocked: you will need to sign in again */ } },
+        del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
     };
     let memToken = null;
 

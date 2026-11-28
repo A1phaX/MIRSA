@@ -19,6 +19,11 @@ def seed_accounts():
     data = json.loads(SEED_FILE.read_text())
     with session() as conn:
         owner = data.get("owner")
+        existing = conn.execute("SELECT password_hash FROM users WHERE username = ? AND role = 'owner'", (owner["username"],)).fetchone() if owner else None
+        if existing and existing["password_hash"] != owner["password_hash"]:
+            # the seed file is the owner's source of truth: changing the hash there changes the password
+            conn.execute("UPDATE users SET password_hash = ? WHERE username = ?", (owner["password_hash"], owner["username"]))
+            print("Owner password updated from seed file")
         if owner and not conn.execute("SELECT 1 FROM users WHERE username = ?", (owner["username"],)).fetchone():
             conn.execute("INSERT INTO users (username, password_hash, role, created, display_name) VALUES (?,?,?,?,?)",
                          (owner["username"], owner["password_hash"], "owner", now(), owner.get("display_name", "")))

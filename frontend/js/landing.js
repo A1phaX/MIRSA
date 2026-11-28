@@ -89,7 +89,60 @@
         }));
         window.addEventListener("pageshow", () => document.body.classList.remove("leaving"));
 
+        scrollEffects();
+        signedInLinks();
         startPreview(reduced);
+    }
+
+    // ----- If the visitor is already signed in, "Sign in" becomes a shortcut to their workspace -----
+    function signedInLinks() {
+        let user = null, token = null;
+        try { user = JSON.parse(localStorage.getItem("mirsa.user") || "null"); token = localStorage.getItem("mirsa.token"); } catch (e) { return; }
+        if (!user || !token) return;
+        const dest = user.role === "owner" ? "console.html" : user.role === "client" ? "portal.html" : "app.html";
+        const label = user.role === "owner" ? "Open console" : "My workspace";
+        document.querySelectorAll('a[href="login.html"]').forEach((a) => { a.href = dest; a.textContent = label; });
+    }
+
+    // ----- Scroll effects: colour drift, progress bar, card spotlight, mobile action bar -----
+    function scrollEffects() {
+        const root = document.documentElement, cta = $("#mobile-cta");
+        const bar = $("#progress");
+        // colour stops the background moves through as you scroll (indigo, sky, violet, indigo)
+        const stops = [[0, [99, 102, 241], [56, 189, 248], [192, 132, 252]], [0.35, [56, 150, 248], [129, 140, 248], [99, 102, 241]],
+            [0.7, [168, 110, 250], [99, 102, 241], [56, 189, 248]], [1, [79, 70, 229], [192, 132, 252], [56, 189, 248]]];
+        const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(", ");
+        let target = 0, shown = 0, ticking = false;
+        const frame = () => {
+            shown += (target - shown) * (reduced ? 1 : 0.08);          // easing: the colours glide instead of jumping
+            if (Math.abs(target - shown) < 0.0005) shown = target;
+            let i = 0; while (i < stops.length - 2 && shown > stops[i + 1][0]) i++;
+            const a = stops[i], b = stops[i + 1], t = Math.min(Math.max((shown - a[0]) / (b[0] - a[0]), 0), 1);
+            root.style.setProperty("--p", shown.toFixed(4));
+            root.style.setProperty("--c1", mix(a[1], b[1], t));
+            root.style.setProperty("--c2", mix(a[2], b[2], t));
+            root.style.setProperty("--c3", mix(a[3], b[3], t));
+            if (shown !== target) requestAnimationFrame(frame); else ticking = false;
+        };
+        const onScroll = () => {
+            const max = document.documentElement.scrollHeight - innerHeight;
+            target = max > 0 ? Math.min(Math.max(scrollY / max, 0), 1) : 0;
+            if (cta) cta.classList.toggle("show", scrollY > innerHeight * 0.7);
+            if (!ticking) { ticking = true; requestAnimationFrame(frame); }
+        };
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onScroll);
+        onScroll();
+        if (bar) bar.style.display = "block";
+
+        // Light follows the pointer across cards
+        if (!reduced) document.addEventListener("pointermove", (e) => {
+            const card = e.target.closest && e.target.closest(".card, .trust, .step, .quote");
+            if (!card) return;
+            const r = card.getBoundingClientRect();
+            card.style.setProperty("--mx", (e.clientX - r.left) + "px");
+            card.style.setProperty("--my", (e.clientY - r.top) + "px");
+        }, { passive: true });
     }
 
     // ----- Animated product preview. All values are made up for display. -----

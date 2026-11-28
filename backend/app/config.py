@@ -20,7 +20,7 @@ _secret = os.environ.get("MIRSA_SECRET")
 SECRET_KEY = _secret or secrets.token_urlsafe(48)
 SECRET_IS_TEMPORARY = _secret is None
 
-TOKEN_HOURS = int(os.environ.get("MIRSA_TOKEN_HOURS", "8"))
+TOKEN_HOURS = int(os.environ.get("MIRSA_TOKEN_HOURS", "168"))
 
 CORS_ORIGINS = [o.strip() for o in os.environ.get(
     "MIRSA_CORS_ORIGINS", "http://localhost:8000,http://127.0.0.1:8000,http://localhost:5500,http://127.0.0.1:5500"
