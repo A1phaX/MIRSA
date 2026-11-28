@@ -274,3 +274,23 @@ body.leaving { opacity: 0; transform: scale(0.99); transition: opacity 0.25s var
 }
 @media (max-width: 620px) { .figures strong { font-size: 32px; } .marquee-track span { font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { .marquee-track, .btn.primary::after { animation: none; } .bg-fx .fx { transition: none; } }
+
+/* =====================================================
+   v1.11  CYBER IDENTITY
+   ===================================================== */
+.brand-text { display: flex; flex-direction: column; line-height: 1.05; }
+.brand-text b { font-weight: 800; letter-spacing: 0.24em; }
+.cyber-tag { display: block; margin-top: 4px; font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; font-size: 9px; font-weight: 600; letter-spacing: 0.42em; text-transform: uppercase; color: #8FA2FF; text-shadow: 0 0 6px rgba(129, 140, 248, 0.9), 0 0 16px rgba(99, 102, 241, 0.55); animation: cyber-flicker 6s ease-in-out infinite; }
+.logo p.cyber-tag { font-size: 9px; color: #8FA2FF; margin-top: 5px; }
+@keyframes cyber-flicker { 0%, 100% { opacity: 1; } 46% { opacity: 1; } 48% { opacity: 0.55; } 50% { opacity: 1; } 52% { opacity: 0.75; } 54% { opacity: 1; } }
+/* faint scanlines over the whole interface */
+body::after { content: ""; position: fixed; inset: 0; z-index: 90; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.022) 0, rgba(255, 255, 255, 0.022) 1px, transparent 1px, transparent 3px); mix-blend-mode: overlay; }
+@media (prefers-reduced-motion: reduce) { .cyber-tag { animation: none; } }
+/* landing: terminal-style labels and corner brackets */
+.eyebrow { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: 0.22em; text-shadow: 0 0 10px rgba(var(--c1), 0.7); }
+.eyebrow::before { content: "> "; opacity: 0.8; }
+.hero .eyebrow::before { content: ""; }
+.preview::before, .cta::before { content: ""; position: absolute; inset: 10px; pointer-events: none; border: 0 solid rgba(var(--c2), 0.75);
+    background: linear-gradient(rgb(var(--c2)), rgb(var(--c2))) top left / 18px 1.5px no-repeat, linear-gradient(rgb(var(--c2)), rgb(var(--c2))) top left / 1.5px 18px no-repeat, linear-gradient(rgb(var(--c2)), rgb(var(--c2))) bottom right / 18px 1.5px no-repeat, linear-gradient(rgb(var(--c2)), rgb(var(--c2))) bottom right / 1.5px 18px no-repeat; opacity: 0.8; }
+.site-footer .brand-text b { font-size: 16px; }
+.preview, .cta { position: relative; }

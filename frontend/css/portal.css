@@ -119,3 +119,15 @@ body.page-leaving .page { opacity: 0; transform: translateY(-6px); transition: o
 ::view-transition-old(root) { animation: fadeOut 0.2s var(--ease) both; } ::view-transition-new(root) { animation: rise 0.4s var(--ease) both; }
 @media (max-width: 900px) { .cards { grid-template-columns: repeat(2, 1fr); } .grid-2 { grid-template-columns: 1fr; } .who { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+
+/* =====================================================
+   v1.11  CYBER IDENTITY
+   ===================================================== */
+.brand-text { display: flex; flex-direction: column; line-height: 1.05; }
+.brand-text b { font-weight: 800; letter-spacing: 0.24em; }
+.cyber-tag { display: block; margin-top: 4px; font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; font-size: 9px; font-weight: 600; letter-spacing: 0.42em; text-transform: uppercase; color: #8FA2FF; text-shadow: 0 0 6px rgba(129, 140, 248, 0.9), 0 0 16px rgba(99, 102, 241, 0.55); animation: cyber-flicker 6s ease-in-out infinite; }
+.logo p.cyber-tag { font-size: 9px; color: #8FA2FF; margin-top: 5px; }
+@keyframes cyber-flicker { 0%, 100% { opacity: 1; } 46% { opacity: 1; } 48% { opacity: 0.55; } 50% { opacity: 1; } 52% { opacity: 0.75; } 54% { opacity: 1; } }
+/* faint scanlines over the whole interface */
+body::after { content: ""; position: fixed; inset: 0; z-index: 90; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.022) 0, rgba(255, 255, 255, 0.022) 1px, transparent 1px, transparent 3px); mix-blend-mode: overlay; }
+@media (prefers-reduced-motion: reduce) { .cyber-tag { animation: none; } }

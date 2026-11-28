@@ -181,7 +181,7 @@ const MIRSA = (function () {
         const brand = el("a", "brand"); brand.href = "index.html";
         const ns = "http://www.w3.org/2000/svg"; const svg = document.createElementNS(ns, "svg"); svg.setAttribute("viewBox", "0 0 32 32"); svg.setAttribute("class", "logo-mark");
         ["M16 3l11 4v8c0 7-4.5 11.5-11 14C9.5 26.5 5 22 5 15V7l11-4z", "M11 20v-8l5 5 5-5v8"].forEach((d) => { const p = document.createElementNS(ns, "path"); p.setAttribute("d", d); svg.appendChild(p); });
-        brand.append(svg, el("span", "", "MIRSA"));
+        const bt = el("span", "brand-text"); bt.append(el("b", "", "MIRSA"), el("small", "cyber-tag", "Cyber Defense")); brand.append(svg, bt);
         const who = el("div", "who"); who.append(el("b", "", u.display_name || u.username), el("span", "", u.company || "MIRSA platform"));
         bar.append(brand, el("span", "role-tag", u.role), el("div", "spacer"), who);
         (extra || []).forEach((n) => bar.appendChild(n));
