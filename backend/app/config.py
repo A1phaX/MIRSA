@@ -33,3 +33,23 @@ ADMIN_PASSWORD = os.environ.get("MIRSA_ADMIN_PASSWORD")   # if unset, a random o
 ALERT_ON_CRITICAL = os.environ.get("MIRSA_ALERT_ON_CRITICAL", "1") == "1"
 
 FRONTEND_DIR = BASE_DIR.parent / "frontend"
+
+# ---- v1.12 settings ----
+CONTACT_EMAIL = os.environ.get("MIRSA_CONTACT_EMAIL", "")            # shown on the website; leave empty to use the built-in contact form
+TRUST_PROXY = os.environ.get("MIRSA_TRUST_PROXY", "0") == "1"       # behind Render/nginx: read the real client address from X-Forwarded-For
+BACKUP_DIR = os.environ.get("MIRSA_BACKUP_DIR", str(Path(DB_PATH).parent / "backups"))
+BACKUP_EVERY_HOURS = float(os.environ.get("MIRSA_BACKUP_HOURS", "12"))
+BACKUP_KEEP = int(os.environ.get("MIRSA_BACKUP_KEEP", "7"))
+WEEKLY_REPORTS = os.environ.get("MIRSA_WEEKLY_REPORTS", "1") == "1"
+PERSISTENT_DB = os.environ.get("MIRSA_PERSISTENT", "") == "1" or (os.path.ismount(os.path.dirname(os.path.abspath(DB_PATH))) if os.path.exists(os.path.dirname(os.path.abspath(DB_PATH))) else False)
+
+# Outgoing mail (optional). Without it, email channels report "not configured" instead of failing silently.
+SMTP_HOST = os.environ.get("MIRSA_SMTP_HOST", "")
+SMTP_PORT = int(os.environ.get("MIRSA_SMTP_PORT", "587"))
+SMTP_USER = os.environ.get("MIRSA_SMTP_USER", "")
+SMTP_PASSWORD = os.environ.get("MIRSA_SMTP_PASSWORD", "")
+SMTP_FROM = os.environ.get("MIRSA_SMTP_FROM", "") or SMTP_USER
+
+ALLOW_PRIVATE_WEBHOOKS = os.environ.get("MIRSA_ALLOW_PRIVATE_WEBHOOKS", "0") == "1"   # tests only
+COMMIT = os.environ.get("RENDER_GIT_COMMIT", os.environ.get("MIRSA_COMMIT", ""))[:8]
+STARTED = None

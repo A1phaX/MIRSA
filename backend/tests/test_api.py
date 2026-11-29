@@ -59,8 +59,12 @@ def test_disabled_user_is_locked_out_immediately(client, admin, analyst):
 def test_change_password(client, admin):
     r = client.post("/api/v1/auth/password", json={"current_password": "admin-password-123", "new_password": "a-brand-new-password"}, headers=admin)
     assert r.status_code == 200
+    # the old session is ended by a password change; the response carries a fresh token
+    assert client.get("/api/v1/auth/me", headers=admin).status_code == 401
+    fresh = {"Authorization": "Bearer " + r.json()["access_token"]}
+    assert client.get("/api/v1/auth/me", headers=fresh).status_code == 200
     assert client.post("/api/v1/auth/login", json={"username": "admin", "password": "a-brand-new-password"}).status_code == 200
-    client.post("/api/v1/auth/password", json={"current_password": "a-brand-new-password", "new_password": "admin-password-123"}, headers=admin)
+    client.post("/api/v1/auth/password", json={"current_password": "a-brand-new-password", "new_password": "admin-password-123"}, headers=fresh)
 
 
 # ---------------- agents and ingestion ----------------

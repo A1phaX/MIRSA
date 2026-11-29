@@ -1,0 +1,621 @@
+{
+ "kinds": {
+  "compromised_login": {
+   "match": [
+    "login after repeated failures",
+    "successful login after"
+   ],
+   "title": {
+    "en": "Login after many failures",
+    "ar": "تسجيل دخول ناجح بعد محاولات فاشلة كثيرة",
+    "es": "Acceso correcto tras muchos fallos",
+    "fr": "Connexion réussie après de nombreux échecs"
+   },
+   "what": {
+    "en": "Someone failed to sign in many times and then got in. This is the typical sign of a guessed password.",
+    "ar": "حاول شخص تسجيل الدخول مرات كثيرة وفشل ثم نجح أخيرًا. هذه علامة نموذجية على أن كلمة المرور تم تخمينها.",
+    "es": "Alguien falló muchas veces al iniciar sesión y después entró. Es la señal típica de una contraseña adivinada.",
+    "fr": "Quelqu'un a échoué plusieurs fois à se connecter, puis y est parvenu. C'est le signe classique d'un mot de passe deviné."
+   },
+   "why": {
+    "en": "The account may now be in the hands of an attacker, who can read data or move to other systems.",
+    "ar": "قد يكون الحساب الآن بيد مهاجم يستطيع قراءة البيانات أو الانتقال إلى أنظمة أخرى.",
+    "es": "La cuenta podría estar ya en manos de un atacante, que puede leer datos o pasar a otros sistemas.",
+    "fr": "Le compte est peut-être déjà aux mains d'un attaquant, qui peut lire des données ou passer à d'autres systèmes."
+   },
+   "steps": {
+    "en": [
+     "Reset the password of the affected account now.",
+     "Sign the account out of every device.",
+     "Ask the owner if the login was really them.",
+     "Block the source address if it is not one of yours."
+    ],
+    "ar": [
+     "أعد تعيين كلمة مرور الحساب المتأثر الآن.",
+     "أنهِ جلسات الحساب على جميع الأجهزة.",
+     "اسأل صاحب الحساب هل كان هو من سجّل الدخول.",
+     "احظر عنوان المصدر إذا لم يكن من عناوينكم."
+    ],
+    "es": [
+     "Restablezca ya la contraseña de la cuenta afectada.",
+     "Cierre la sesión de la cuenta en todos los dispositivos.",
+     "Pregunte al titular si fue realmente él.",
+     "Bloquee la dirección de origen si no es una de las suyas."
+    ],
+    "fr": [
+     "Réinitialisez dès maintenant le mot de passe du compte concerné.",
+     "Déconnectez le compte de tous les appareils.",
+     "Demandez au titulaire si c'était bien lui.",
+     "Bloquez l'adresse source si elle n'est pas l'une des vôtres."
+    ]
+   }
+  },
+  "brute_force": {
+   "match": [
+    "brute force",
+    "failed login"
+   ],
+   "title": {
+    "en": "Repeated failed logins",
+    "ar": "محاولات دخول فاشلة متكررة",
+    "es": "Inicios de sesión fallidos repetidos",
+    "fr": "Échecs de connexion répétés"
+   },
+   "what": {
+    "en": "Many wrong passwords were tried against an account in a short time, usually by an automatic tool.",
+    "ar": "جُرّبت كلمات مرور خاطئة كثيرة على حساب خلال وقت قصير، وغالبًا بواسطة أداة آلية.",
+    "es": "Se probaron muchas contraseñas incorrectas contra una cuenta en poco tiempo, normalmente con una herramienta automática.",
+    "fr": "De nombreux mots de passe erronés ont été essayés sur un compte en peu de temps, en général par un outil automatique."
+   },
+   "why": {
+    "en": "If one guess is right, the attacker gets in. Strong passwords and blocking the source stop this.",
+    "ar": "إذا نجح أحد التخمينات يدخل المهاجم. كلمات المرور القوية وحظر المصدر يوقفان ذلك.",
+    "es": "Si un intento acierta, el atacante entra. Las contraseñas fuertes y bloquear el origen lo detienen.",
+    "fr": "Si une tentative réussit, l'attaquant entre. Des mots de passe solides et le blocage de la source l'arrêtent."
+   },
+   "steps": {
+    "en": [
+     "Block the source address.",
+     "Check that the targeted account uses a strong password.",
+     "Turn on two-step sign-in for that account.",
+     "Watch for a successful login from the same address."
+    ],
+    "ar": [
+     "احظر عنوان المصدر.",
+     "تأكد أن الحساب المستهدف يستخدم كلمة مرور قوية.",
+     "فعّل التحقق بخطوتين لهذا الحساب.",
+     "راقب أي تسجيل دخول ناجح من العنوان نفسه."
+    ],
+    "es": [
+     "Bloquee la dirección de origen.",
+     "Compruebe que la cuenta atacada tiene una contraseña fuerte.",
+     "Active la verificación en dos pasos en esa cuenta.",
+     "Vigile si hay un acceso correcto desde la misma dirección."
+    ],
+    "fr": [
+     "Bloquez l'adresse source.",
+     "Vérifiez que le compte visé a un mot de passe solide.",
+     "Activez la double authentification sur ce compte.",
+     "Surveillez toute connexion réussie depuis la même adresse."
+    ]
+   }
+  },
+  "unauthorized": {
+   "match": [
+    "unauthorized access",
+    "unauthorised access"
+   ],
+   "title": {
+    "en": "Access to a restricted resource",
+    "ar": "محاولة وصول إلى مورد محظور",
+    "es": "Acceso a un recurso restringido",
+    "fr": "Accès à une ressource restreinte"
+   },
+   "what": {
+    "en": "Someone tried to open a system or file they are not allowed to use.",
+    "ar": "حاول شخص فتح نظام أو ملف غير مسموح له باستخدامه.",
+    "es": "Alguien intentó abrir un sistema o archivo que no tiene permiso para usar.",
+    "fr": "Quelqu'un a essayé d'ouvrir un système ou un fichier qu'il n'a pas le droit d'utiliser."
+   },
+   "why": {
+    "en": "It can be a curious employee, a misconfigured tool or an attacker looking for a way in.",
+    "ar": "قد يكون موظفًا فضوليًا أو أداة مضبوطة خطأً أو مهاجمًا يبحث عن منفذ.",
+    "es": "Puede ser un empleado curioso, una herramienta mal configurada o un atacante buscando una entrada.",
+    "fr": "Il peut s'agir d'un employé curieux, d'un outil mal configuré ou d'un attaquant cherchant une entrée."
+   },
+   "steps": {
+    "en": [
+     "Find out who or what made the attempt.",
+     "Confirm the person should (or should not) have access.",
+     "If it is external, block the address.",
+     "Review the permissions on the resource."
+    ],
+    "ar": [
+     "اعرف من أو ما الذي قام بالمحاولة.",
+     "تأكد هل يجب أن يملك هذا الشخص صلاحية الوصول أم لا.",
+     "إذا كان المصدر خارجيًا فاحظر العنوان.",
+     "راجع صلاحيات المورد."
+    ],
+    "es": [
+     "Averigüe quién o qué hizo el intento.",
+     "Confirme si esa persona debería tener acceso.",
+     "Si es externo, bloquee la dirección.",
+     "Revise los permisos del recurso."
+    ],
+    "fr": [
+     "Identifiez qui ou quoi a fait la tentative.",
+     "Vérifiez si cette personne devrait avoir accès.",
+     "Si c'est externe, bloquez l'adresse.",
+     "Passez en revue les droits sur la ressource."
+    ]
+   }
+  },
+  "exfiltration": {
+   "match": [
+    "exfiltration",
+    "suspicious network connection",
+    "outbound transfer"
+   ],
+   "title": {
+    "en": "Unusual outbound connection",
+    "ar": "اتصال خارجي غير معتاد",
+    "es": "Conexión saliente inusual",
+    "fr": "Connexion sortante inhabituelle"
+   },
+   "what": {
+    "en": "A machine connected to an unknown outside address, possibly sending data out.",
+    "ar": "اتصل جهاز بعنوان خارجي غير معروف وربما يرسل بيانات إلى الخارج.",
+    "es": "Un equipo se conectó a una dirección externa desconocida, posiblemente enviando datos.",
+    "fr": "Une machine s'est connectée à une adresse externe inconnue, peut-être pour envoyer des données."
+   },
+   "why": {
+    "en": "This can mean malware is talking to its controller or that data is being stolen.",
+    "ar": "قد يعني ذلك أن برنامجًا خبيثًا يتصل بمشغّله أو أن بيانات تُسرق.",
+    "es": "Puede significar que un malware habla con su controlador o que se roban datos.",
+    "fr": "Cela peut signifier qu'un logiciel malveillant parle à son contrôleur ou que des données sont volées."
+   },
+   "steps": {
+    "en": [
+     "Isolate the machine from the network.",
+     "Block the outside address.",
+     "Check what was sent and when.",
+     "Scan the machine before putting it back."
+    ],
+    "ar": [
+     "اعزل الجهاز عن الشبكة.",
+     "احظر العنوان الخارجي.",
+     "افحص ما الذي أُرسل ومتى.",
+     "افحص الجهاز بحثًا عن برمجيات خبيثة قبل إعادته."
+    ],
+    "es": [
+     "Aísle el equipo de la red.",
+     "Bloquee la dirección externa.",
+     "Compruebe qué se envió y cuándo.",
+     "Analice el equipo antes de reconectarlo."
+    ],
+    "fr": [
+     "Isolez la machine du réseau.",
+     "Bloquez l'adresse externe.",
+     "Vérifiez ce qui a été envoyé et quand.",
+     "Analysez la machine avant de la reconnecter."
+    ]
+   }
+  },
+  "admin_change": {
+   "match": [
+    "privilege escalation",
+    "administrative change",
+    "administrators group"
+   ],
+   "title": {
+    "en": "Administrator rights changed",
+    "ar": "تغيير في صلاحيات المسؤول",
+    "es": "Cambio de permisos de administrador",
+    "fr": "Droits d'administrateur modifiés"
+   },
+   "what": {
+    "en": "An account was given higher rights, or a system setting that matters was changed.",
+    "ar": "مُنح حساب صلاحيات أعلى أو تغيّر إعداد مهم في النظام.",
+    "es": "Se dieron más permisos a una cuenta o se cambió un ajuste importante del sistema.",
+    "fr": "Un compte a reçu plus de droits ou un réglage important du système a été modifié."
+   },
+   "why": {
+    "en": "Attackers raise their own rights to take control. A real change is fine; a surprise one is not.",
+    "ar": "يرفع المهاجمون صلاحياتهم للسيطرة. التغيير المقصود مقبول أما المفاجئ فلا.",
+    "es": "Los atacantes se suben los permisos para tomar el control. Un cambio real está bien; uno sorpresa no.",
+    "fr": "Les attaquants augmentent leurs droits pour prendre le contrôle. Un changement voulu est normal, une surprise ne l'est pas."
+   },
+   "steps": {
+    "en": [
+     "Ask the administrator whether they made this change.",
+     "If nobody did, remove the new rights straight away.",
+     "Reset the password of the account involved.",
+     "Review recent activity on that account."
+    ],
+    "ar": [
+     "اسأل المسؤول هل أجرى هذا التغيير.",
+     "إذا لم يجرِه أحد فأزل الصلاحيات الجديدة فورًا.",
+     "أعد تعيين كلمة مرور الحساب المعني.",
+     "راجع النشاط الأخير لهذا الحساب."
+    ],
+    "es": [
+     "Pregunte al administrador si hizo este cambio.",
+     "Si nadie lo hizo, quite los permisos nuevos de inmediato.",
+     "Restablezca la contraseña de la cuenta implicada.",
+     "Revise la actividad reciente de esa cuenta."
+    ],
+    "fr": [
+     "Demandez à l'administrateur s'il a fait ce changement.",
+     "Si personne ne l'a fait, retirez les nouveaux droits aussitôt.",
+     "Réinitialisez le mot de passe du compte concerné.",
+     "Examinez l'activité récente de ce compte."
+    ]
+   }
+  },
+  "firewall": {
+   "match": [
+    "firewall"
+   ],
+   "title": {
+    "en": "Unusual firewall traffic",
+    "ar": "حركة غير معتادة على الجدار الناري",
+    "es": "Tráfico inusual en el cortafuegos",
+    "fr": "Trafic inhabituel sur le pare-feu"
+   },
+   "what": {
+    "en": "The firewall saw more or different traffic than normal.",
+    "ar": "رصد الجدار الناري حركة أكثر أو مختلفة عن المعتاد.",
+    "es": "El cortafuegos vio más tráfico del normal o distinto.",
+    "fr": "Le pare-feu a vu plus de trafic que d'habitude, ou un trafic différent."
+   },
+   "why": {
+    "en": "Often harmless scanning from the internet, but it can be the first step of an attack.",
+    "ar": "غالبًا فحص عشوائي غير ضار من الإنترنت لكنه قد يكون الخطوة الأولى لهجوم.",
+    "es": "A menudo es un escaneo inofensivo de internet, pero puede ser el primer paso de un ataque.",
+    "fr": "Souvent un balayage inoffensif venu d'Internet, mais cela peut être la première étape d'une attaque."
+   },
+   "steps": {
+    "en": [
+     "Check whether the traffic repeats from the same address.",
+     "Block the address if it keeps coming back.",
+     "Confirm no new ports were opened recently.",
+     "No action is needed if it stops."
+    ],
+    "ar": [
+     "تحقق هل تتكرر الحركة من العنوان نفسه.",
+     "احظر العنوان إذا استمر في العودة.",
+     "تأكد أنه لم تُفتح منافذ جديدة مؤخرًا.",
+     "لا حاجة لإجراء إذا توقفت الحركة."
+    ],
+    "es": [
+     "Compruebe si el tráfico se repite desde la misma dirección.",
+     "Bloquee la dirección si vuelve a aparecer.",
+     "Confirme que no se abrieron puertos nuevos.",
+     "No hace falta actuar si se detiene."
+    ],
+    "fr": [
+     "Vérifiez si le trafic se répète depuis la même adresse.",
+     "Bloquez l'adresse si elle revient.",
+     "Confirmez qu'aucun nouveau port n'a été ouvert récemment.",
+     "Aucune action n'est nécessaire si cela cesse."
+    ]
+   }
+  },
+  "phishing": {
+   "match": [
+    "phishing"
+   ],
+   "title": {
+    "en": "Suspicious email reported",
+    "ar": "بريد مشبوه تم الإبلاغ عنه",
+    "es": "Correo sospechoso notificado",
+    "fr": "E-mail suspect signalé"
+   },
+   "what": {
+    "en": "A staff member reported an email that looks like a scam or a trick to steal a password.",
+    "ar": "أبلغ أحد الموظفين عن رسالة تبدو احتيالية أو تهدف إلى سرقة كلمة مرور.",
+    "es": "Un empleado informó de un correo que parece una estafa o un truco para robar una contraseña.",
+    "fr": "Un employé a signalé un e-mail qui ressemble à une arnaque ou à un piège pour voler un mot de passe."
+   },
+   "why": {
+    "en": "If anyone clicked the link or opened the file, an attacker may already have their password.",
+    "ar": "إذا نقر أحد على الرابط أو فتح الملف فقد يكون المهاجم قد حصل على كلمة مرور.",
+    "es": "Si alguien hizo clic en el enlace o abrió el archivo, el atacante podría tener ya su contraseña.",
+    "fr": "Si quelqu'un a cliqué sur le lien ou ouvert le fichier, l'attaquant a peut-être déjà son mot de passe."
+   },
+   "steps": {
+    "en": [
+     "Ask who else received the email and tell them not to click.",
+     "Ask whether anyone clicked or typed a password.",
+     "If yes, reset that password now.",
+     "Delete the email from all mailboxes."
+    ],
+    "ar": [
+     "اسأل من تلقّى الرسالة أيضًا وأخبرهم ألا ينقروا عليها.",
+     "اسأل هل نقر أحد أو أدخل كلمة مرور.",
+     "إن حدث ذلك فأعد تعيين كلمة المرور فورًا.",
+     "احذف الرسالة من جميع صناديق البريد."
+    ],
+    "es": [
+     "Pregunte quién más lo recibió y dígales que no hagan clic.",
+     "Pregunte si alguien hizo clic o escribió una contraseña.",
+     "Si es así, restablezca esa contraseña ya.",
+     "Elimine el correo de todos los buzones."
+    ],
+    "fr": [
+     "Demandez qui d'autre l'a reçu et dites de ne pas cliquer.",
+     "Demandez si quelqu'un a cliqué ou saisi un mot de passe.",
+     "Si oui, réinitialisez ce mot de passe tout de suite.",
+     "Supprimez l'e-mail de toutes les boîtes."
+    ]
+   }
+  },
+  "website_down": {
+   "match": [
+    "website down",
+    "site down",
+    "website unreachable"
+   ],
+   "title": {
+    "en": "Website is not responding",
+    "ar": "الموقع الإلكتروني لا يستجيب",
+    "es": "El sitio web no responde",
+    "fr": "Le site web ne répond pas"
+   },
+   "what": {
+    "en": "MIRSA could not reach your website, or it answered with an error.",
+    "ar": "لم تتمكن MIRSA من الوصول إلى موقعكم أو أنه ردّ بخطأ.",
+    "es": "MIRSA no pudo llegar a su sitio web, o respondió con un error.",
+    "fr": "MIRSA n'a pas pu joindre votre site web, ou il a répondu par une erreur."
+   },
+   "why": {
+    "en": "Customers cannot use it. It can be an outage, an expired certificate or an attack.",
+    "ar": "لا يستطيع العملاء استخدامه. قد يكون عطلًا أو شهادة منتهية أو هجومًا.",
+    "es": "Los clientes no pueden usarlo. Puede ser una caída, un certificado vencido o un ataque.",
+    "fr": "Les clients ne peuvent pas l'utiliser. Cela peut être une panne, un certificat expiré ou une attaque."
+   },
+   "steps": {
+    "en": [
+     "Open the site yourself to confirm.",
+     "Check with your hosting provider for an outage.",
+     "Look at the certificate and domain expiry dates.",
+     "Tell customers if it lasts more than a few minutes."
+    ],
+    "ar": [
+     "افتح الموقع بنفسك للتأكد.",
+     "اسأل مزوّد الاستضافة عن وجود عطل.",
+     "راجع تواريخ انتهاء الشهادة والنطاق.",
+     "أبلغ العملاء إذا استمر أكثر من دقائق."
+    ],
+    "es": [
+     "Abra el sitio usted mismo para confirmarlo.",
+     "Consulte a su proveedor de alojamiento por una caída.",
+     "Revise las fechas de vencimiento del certificado y del dominio.",
+     "Avise a los clientes si dura más de unos minutos."
+    ],
+    "fr": [
+     "Ouvrez le site vous-même pour confirmer.",
+     "Interrogez votre hébergeur sur une éventuelle panne.",
+     "Vérifiez les dates d'expiration du certificat et du domaine.",
+     "Prévenez les clients si cela dure plus de quelques minutes."
+    ]
+   }
+  },
+  "tls_expiry": {
+   "match": [
+    "certificate",
+    "tls"
+   ],
+   "title": {
+    "en": "Certificate about to expire",
+    "ar": "شهادة الأمان توشك على الانتهاء",
+    "es": "Certificado a punto de vencer",
+    "fr": "Certificat sur le point d'expirer"
+   },
+   "what": {
+    "en": "The security certificate of your website will expire soon.",
+    "ar": "شهادة الأمان الخاصة بموقعكم ستنتهي قريبًا.",
+    "es": "El certificado de seguridad de su sitio web vencerá pronto.",
+    "fr": "Le certificat de sécurité de votre site web va bientôt expirer."
+   },
+   "why": {
+    "en": "When it expires, browsers show a scary warning and customers leave.",
+    "ar": "عند انتهائها تعرض المتصفحات تحذيرًا مخيفًا ويغادر العملاء.",
+    "es": "Al vencer, los navegadores muestran una advertencia y los clientes se van.",
+    "fr": "À l'expiration, les navigateurs affichent un avertissement et les clients partent."
+   },
+   "steps": {
+    "en": [
+     "Renew the certificate with your provider.",
+     "If it renews automatically, check that it still works.",
+     "Test the site after renewing."
+    ],
+    "ar": [
+     "جدّد الشهادة لدى مزوّدكم.",
+     "إذا كانت تتجدد تلقائيًا فتأكد أنها ما زالت تعمل.",
+     "اختبر الموقع بعد التجديد."
+    ],
+    "es": [
+     "Renueve el certificado con su proveedor.",
+     "Si se renueva solo, compruebe que sigue funcionando.",
+     "Pruebe el sitio tras renovar."
+    ],
+    "fr": [
+     "Renouvelez le certificat auprès de votre fournisseur.",
+     "S'il se renouvelle seul, vérifiez que cela fonctionne encore.",
+     "Testez le site après le renouvellement."
+    ]
+   }
+  },
+  "port_scan": {
+   "match": [
+    "port scan",
+    "scanning"
+   ],
+   "title": {
+    "en": "Someone is scanning your network",
+    "ar": "هناك من يفحص شبكتكم",
+    "es": "Alguien está escaneando su red",
+    "fr": "Quelqu'un scanne votre réseau"
+   },
+   "what": {
+    "en": "An address is knocking on many doors of your systems to see which are open.",
+    "ar": "عنوان يطرق أبواب أنظمتكم الكثيرة ليعرف أيها مفتوح.",
+    "es": "Una dirección está llamando a muchas puertas de sus sistemas para ver cuáles están abiertas.",
+    "fr": "Une adresse frappe à de nombreuses portes de vos systèmes pour voir lesquelles sont ouvertes."
+   },
+   "why": {
+    "en": "It is usually the first step before an attack. Closed doors give attackers nothing.",
+    "ar": "غالبًا ما تكون الخطوة الأولى قبل الهجوم. الأبواب المغلقة لا تمنح المهاجم شيئًا.",
+    "es": "Suele ser el primer paso antes de un ataque. Las puertas cerradas no dan nada al atacante.",
+    "fr": "C'est souvent la première étape avant une attaque. Les portes fermées ne donnent rien à l'attaquant."
+   },
+   "steps": {
+    "en": [
+     "Block the scanning address.",
+     "Close ports and services you do not need.",
+     "Check that nothing sensitive is open to the internet."
+    ],
+    "ar": [
+     "احظر العنوان الذي يقوم بالفحص.",
+     "أغلق المنافذ والخدمات غير الضرورية.",
+     "تأكد أنه لا شيء حساس مفتوح على الإنترنت."
+    ],
+    "es": [
+     "Bloquee la dirección que escanea.",
+     "Cierre los puertos y servicios que no necesite.",
+     "Compruebe que nada sensible está abierto a internet."
+    ],
+    "fr": [
+     "Bloquez l'adresse qui scanne.",
+     "Fermez les ports et services inutiles.",
+     "Vérifiez que rien de sensible n'est ouvert sur Internet."
+    ]
+   }
+  },
+  "malware": {
+   "match": [
+    "malware",
+    "virus",
+    "ransomware"
+   ],
+   "title": {
+    "en": "Possible malicious software",
+    "ar": "برنامج خبيث محتمل",
+    "es": "Posible software malicioso",
+    "fr": "Logiciel malveillant possible"
+   },
+   "what": {
+    "en": "Something that looks like malicious software was seen on a machine.",
+    "ar": "رُصد ما يشبه برنامجًا خبيثًا على جهاز.",
+    "es": "Se vio en un equipo algo que parece software malicioso.",
+    "fr": "Quelque chose qui ressemble à un logiciel malveillant a été vu sur une machine."
+   },
+   "why": {
+    "en": "Malware can steal data, lock files or spread to other machines quickly.",
+    "ar": "يمكن للبرمجيات الخبيثة سرقة البيانات أو قفل الملفات أو الانتشار إلى أجهزة أخرى بسرعة.",
+    "es": "El malware puede robar datos, bloquear archivos o propagarse rápido a otros equipos.",
+    "fr": "Un logiciel malveillant peut voler des données, verrouiller des fichiers ou se propager vite."
+   },
+   "steps": {
+    "en": [
+     "Disconnect the machine from the network now.",
+     "Do not switch it off if you need evidence.",
+     "Run a full scan and check nearby machines.",
+     "Restore from a clean backup if needed."
+    ],
+    "ar": [
+     "افصل الجهاز عن الشبكة الآن.",
+     "لا تُطفئه إن كنت بحاجة إلى الأدلة.",
+     "شغّل فحصًا كاملًا وافحص الأجهزة القريبة.",
+     "استعد من نسخة احتياطية سليمة عند الحاجة."
+    ],
+    "es": [
+     "Desconecte el equipo de la red ahora.",
+     "No lo apague si necesita pruebas.",
+     "Haga un análisis completo y revise los equipos cercanos.",
+     "Restaure desde una copia limpia si es necesario."
+    ],
+    "fr": [
+     "Déconnectez la machine du réseau maintenant.",
+     "Ne l'éteignez pas si vous avez besoin de preuves.",
+     "Lancez une analyse complète et vérifiez les machines proches.",
+     "Restaurez depuis une sauvegarde saine si besoin."
+    ]
+   }
+  },
+  "generic": {
+   "match": [],
+   "title": {
+    "en": "Security alert",
+    "ar": "تنبيه أمني",
+    "es": "Alerta de seguridad",
+    "fr": "Alerte de sécurité"
+   },
+   "what": {
+    "en": "MIRSA noticed activity that does not look normal.",
+    "ar": "لاحظت MIRSA نشاطًا لا يبدو طبيعيًا.",
+    "es": "MIRSA notó actividad que no parece normal.",
+    "fr": "MIRSA a remarqué une activité qui ne semble pas normale."
+   },
+   "why": {
+    "en": "It needs a human to decide whether it is harmless or a real problem.",
+    "ar": "يحتاج إلى شخص ليقرر هل هو غير ضار أم مشكلة حقيقية.",
+    "es": "Hace falta una persona que decida si es inofensivo o un problema real.",
+    "fr": "Il faut une personne pour décider si c'est inoffensif ou un vrai problème."
+   },
+   "steps": {
+    "en": [
+     "Open the alert and read the details.",
+     "Check whether you recognise the source and the target.",
+     "If it is expected, resolve it as expected activity.",
+     "If not, open a case and follow the steps."
+    ],
+    "ar": [
+     "افتح التنبيه واقرأ التفاصيل.",
+     "تحقق هل تعرف المصدر والهدف.",
+     "إن كان متوقعًا فأغلقه كنشاط متوقع.",
+     "وإلا فافتح حالة واتبع الخطوات."
+    ],
+    "es": [
+     "Abra la alerta y lea los detalles.",
+     "Compruebe si reconoce el origen y el destino.",
+     "Si era esperado, ciérrela como actividad esperada.",
+     "Si no, abra un caso y siga los pasos."
+    ],
+    "fr": [
+     "Ouvrez l'alerte et lisez les détails.",
+     "Vérifiez si vous reconnaissez la source et la cible.",
+     "Si c'était prévu, résolvez-la comme activité attendue.",
+     "Sinon, ouvrez un dossier et suivez les étapes."
+    ]
+   }
+  }
+ },
+ "severity": {
+  "Critical": {
+   "en": "Act now",
+   "ar": "تحرّك الآن",
+   "es": "Actúe ya",
+   "fr": "Agissez maintenant"
+  },
+  "High": {
+   "en": "Act today",
+   "ar": "تحرّك اليوم",
+   "es": "Actúe hoy",
+   "fr": "Agissez aujourd'hui"
+  },
+  "Medium": {
+   "en": "Look at it soon",
+   "ar": "راجِعه قريبًا",
+   "es": "Revíselo pronto",
+   "fr": "À examiner bientôt"
+  },
+  "Low": {
+   "en": "For your information",
+   "ar": "للعلم فقط",
+   "es": "Solo informativo",
+   "fr": "Pour information"
+  }
+ }
+}

@@ -12,7 +12,7 @@ import time
 from datetime import datetime, timedelta, timezone
 
 import jwt
-from fastapi import Depends, Header, HTTPException, status
+from fastapi import Depends, Header, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from . import config
@@ -46,7 +46,9 @@ def verify_password(password: str, stored: str) -> bool:
 # ---------- tokens ----------
 def create_token(user: dict) -> str:
     expires = datetime.now(timezone.utc) + timedelta(hours=config.TOKEN_HOURS)
-    return jwt.encode({"sub": user["username"], "role": user["role"], "exp": expires}, config.SECRET_KEY, algorithm="HS256")
+    # "tv" is the user's token version. Signing out everywhere (or changing the password) raises it, which ends every older token.
+    return jwt.encode({"sub": user["username"], "role": user["role"], "tv": user.get("token_version", 0), "exp": expires},
+                      config.SECRET_KEY, algorithm="HS256")
 
 
 def decode_token(token: str) -> dict:
@@ -56,7 +58,7 @@ def decode_token(token: str) -> dict:
 # ---------- who is calling? ----------
 def current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
-    conn: Conn = Depends(get_db),
+    conn: Conn = Depends(get_db, scope="function"),
 ) -> dict:
     if credentials is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Sign in required.", headers={"WWW-Authenticate": "Bearer"})
@@ -65,9 +67,11 @@ def current_user(
     except jwt.PyJWTError:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Session expired or invalid. Sign in again.", headers={"WWW-Authenticate": "Bearer"})
     # Look the user up every time, so a disabled account or changed role takes effect at once.
-    row = conn.execute("SELECT id, username, role, active, company_id, display_name FROM users WHERE username = ?", (payload["sub"],)).fetchone()
+    row = conn.execute("SELECT id, username, role, active, company_id, display_name, token_version, totp_enabled FROM users WHERE username = ?", (payload["sub"],)).fetchone()
     if row is None or not row["active"]:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Account not found or disabled.")
+    if payload.get("tv", 0) != row["token_version"]:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "This session was ended. Sign in again.", headers={"WWW-Authenticate": "Bearer"})
     user = dict(row)
     if user["role"] == "client":
         company = conn.execute("SELECT status FROM companies WHERE id = ?", (user["company_id"],)).fetchone()
@@ -92,6 +96,55 @@ def require_client(user: dict = Depends(current_user)) -> dict:
     return user
 
 
+# ---------- password policy ----------
+COMMON_PASSWORDS = {"password", "password1", "password123", "1234567890", "qwertyuiop", "letmein123", "welcome123", "admin12345", "iloveyou123", "changeme123"}
+
+
+def check_password_policy(password: str, username: str = ""):
+    """New passwords only (existing ones keep working). Raises a clear 422 error."""
+    problems = []
+    if len(password) < 10:
+        problems.append("at least 10 characters")
+    if password.isdigit():
+        problems.append("more than just digits")
+    if password.lower() in COMMON_PASSWORDS or len(set(password)) < 4:
+        problems.append("something less common")
+    if username and len(username) >= 6 and username.lower() in password.lower():
+        problems.append("no part of your username")
+    if problems:
+        raise HTTPException(422, "Password needs: " + ", ".join(problems) + ".")
+
+
+# ---------- who is calling (behind a proxy) + simple rate limits ----------
+def client_ip(request) -> str:
+    if config.TRUST_PROXY:
+        forwarded = request.headers.get("x-forwarded-for", "")
+        if forwarded:
+            return forwarded.split(",")[0].strip()[:45]
+    return request.client.host if request.client else "?"
+
+
+_hits: dict[str, list[float]] = {}
+
+
+def rate_limit(bucket: str, limit: int, window: int = 60):
+    """Dependency factory: at most `limit` calls per `window` seconds per caller (address, or agent key when given)."""
+    def checker(request: Request):
+        who = request.headers.get("x-api-key") or client_ip(request)
+        key = bucket + "|" + hashlib.sha256(who.encode()).hexdigest()[:16]
+        cutoff = time.time() - window
+        recent = [t for t in _hits.get(key, []) if t > cutoff]
+        if len(recent) >= limit:
+            _hits[key] = recent
+            raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many requests. Slow down and try again shortly.", headers={"Retry-After": str(window)})
+        recent.append(time.time())
+        _hits[key] = recent
+        if len(_hits) > 5000:   # keep memory bounded
+            for k in list(_hits)[:1000]:
+                _hits.pop(k, None)
+    return checker
+
+
 # ---------- agent keys ----------
 def new_agent_key() -> tuple[str, str]:
     """Returns (key shown once to the admin, hash stored in the database)."""
@@ -103,7 +156,7 @@ def hash_key(key: str) -> str:
     return hashlib.sha256(key.encode()).hexdigest()
 
 
-def agent_from_key(x_api_key: str | None = Header(default=None), conn: Conn = Depends(get_db)) -> dict:
+def agent_from_key(x_api_key: str | None = Header(default=None), conn: Conn = Depends(get_db, scope="function")) -> dict:
     if not x_api_key:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Missing X-API-Key header.")
     row = conn.execute("SELECT id, name, company_id FROM agents WHERE key_hash = ? AND active = 1", (hash_key(x_api_key),)).fetchone()

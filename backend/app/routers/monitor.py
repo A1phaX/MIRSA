@@ -18,7 +18,7 @@ def list_events(
     severity: str | None = None, source: str | None = None, q: str | None = Query(default=None, max_length=100),
     since: datetime | None = None, until: datetime | None = None, company_id: int | None = None,
     limit: int = Query(default=50, ge=1, le=200), offset: int = Query(default=0, ge=0),
-    user: dict = viewer, conn: Conn = Depends(get_db),
+    user: dict = viewer, conn: Conn = Depends(get_db, scope="function"),
 ):
     sql, args = "SELECT id, ts, title, severity, category, source, target, description, blocked, company_id FROM events WHERE 1=1", []
     if company_id is not None:
@@ -43,7 +43,7 @@ def list_events(
 def list_alerts(
     status: str | None = None, severity: str | None = None, company_id: int | None = None,
     limit: int = Query(default=50, ge=1, le=200), offset: int = Query(default=0, ge=0),
-    user: dict = viewer, conn: Conn = Depends(get_db),
+    user: dict = viewer, conn: Conn = Depends(get_db, scope="function"),
 ):
     sql, args = "SELECT * FROM alerts WHERE 1=1", []
     if company_id is not None:
@@ -58,7 +58,7 @@ def list_alerts(
 
 
 @router.get("/alerts/{alert_id}")
-def alert_detail(alert_id: int, user: dict = viewer, conn: Conn = Depends(get_db)):
+def alert_detail(alert_id: int, user: dict = viewer, conn: Conn = Depends(get_db, scope="function")):
     alert = get_alert(conn, alert_id)
     alert["evidence"] = rows(conn.execute(
         "SELECT e.id, e.ts, e.title, e.severity, e.source, e.target FROM events e JOIN alert_events ae ON ae.event_id = e.id WHERE ae.alert_id = ? ORDER BY e.ts", (alert_id,)))
@@ -66,12 +66,12 @@ def alert_detail(alert_id: int, user: dict = viewer, conn: Conn = Depends(get_db
 
 
 @router.patch("/alerts/{alert_id}")
-def patch_alert(alert_id: int, body: AlertUpdate, user: dict = Depends(security.require("analyst")), conn: Conn = Depends(get_db)):
+def patch_alert(alert_id: int, body: AlertUpdate, user: dict = Depends(security.require("analyst")), conn: Conn = Depends(get_db, scope="function")):
     return update_alert(conn, alert_id, body.status, body.outcome, body.notes, user["username"])
 
 
 @router.get("/assets")
-def list_assets(status: str | None = None, company_id: int | None = None, user: dict = viewer, conn: Conn = Depends(get_db)):
+def list_assets(status: str | None = None, company_id: int | None = None, user: dict = viewer, conn: Conn = Depends(get_db, scope="function")):
     sql, args = "SELECT * FROM assets WHERE 1=1", []
     if status:
         sql += " AND status = ?"; args.append(status)
@@ -81,7 +81,7 @@ def list_assets(status: str | None = None, company_id: int | None = None, user: 
 
 
 @router.get("/stats/overview")
-def overview(company_id: int | None = None, user: dict = viewer, conn: Conn = Depends(get_db)):
+def overview(company_id: int | None = None, user: dict = viewer, conn: Conn = Depends(get_db, scope="function")):
     cw, ca = ("", [])
     if company_id is not None:
         cw, ca = (" company_id = ?", [company_id])
@@ -116,5 +116,5 @@ def overview(company_id: int | None = None, user: dict = viewer, conn: Conn = De
 
 
 @router.get("/audit")
-def audit_log(limit: int = Query(default=100, ge=1, le=500), user: dict = Depends(security.require("admin")), conn: Conn = Depends(get_db)):
+def audit_log(limit: int = Query(default=100, ge=1, le=500), user: dict = Depends(security.require("admin")), conn: Conn = Depends(get_db, scope="function")):
     return rows(conn.execute("SELECT ts, actor, action, detail FROM audit_log ORDER BY id DESC LIMIT ?", (limit,)))

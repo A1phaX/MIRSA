@@ -19,6 +19,16 @@ Short = Field(min_length=1, max_length=200)
 class LoginIn(BaseModel):
     username: str = Field(min_length=1, max_length=64)
     password: str = Field(min_length=1, max_length=200)
+    otp: str | None = Field(default=None, max_length=12)   # six-digit code, only for accounts with two-step sign-in on
+
+
+class OtpIn(BaseModel):
+    code: str = Field(min_length=6, max_length=12)
+
+
+class OtpDisable(BaseModel):
+    password: str = Field(max_length=200)
+    code: str = Field(min_length=6, max_length=12)
 
 
 class UserCreate(BaseModel):

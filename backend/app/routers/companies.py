@@ -19,7 +19,7 @@ client_only = Depends(security.require_client)
 
 # ---------------- owner: manage clients ----------------
 @router.post("/companies", status_code=201)
-def create_company(body: CompanyCreate, user: dict = owner, conn: Conn = Depends(get_db)):
+def create_company(body: CompanyCreate, user: dict = owner, conn: Conn = Depends(get_db, scope="function")):
     if conn.execute("SELECT 1 FROM companies WHERE lower(name) = lower(?)", (body.name,)).fetchone():
         raise HTTPException(409, "A company with that name already exists.")
     cursor = conn.execute("INSERT INTO companies (name, contact, plan, notes, created, created_by) VALUES (?,?,?,?,?,?)",
@@ -31,7 +31,7 @@ def create_company(body: CompanyCreate, user: dict = owner, conn: Conn = Depends
 
 
 @router.get("/companies")
-def list_companies(user: dict = owner, conn: Conn = Depends(get_db)):
+def list_companies(user: dict = owner, conn: Conn = Depends(get_db, scope="function")):
     items = [company_summary(conn, c) for c in rows(conn.execute("SELECT * FROM companies ORDER BY name"))]
     counts = {"total": len(items)}
     for status in ("Onboarding", "Active", "Suspended"):
@@ -41,7 +41,7 @@ def list_companies(user: dict = owner, conn: Conn = Depends(get_db)):
 
 
 @router.get("/companies/{company_id}")
-def company_detail(company_id: int, user: dict = owner, conn: Conn = Depends(get_db)):
+def company_detail(company_id: int, user: dict = owner, conn: Conn = Depends(get_db, scope="function")):
     company = company_summary(conn, get_company(conn, company_id))
     company["user_list"] = rows(conn.execute(
         "SELECT username, display_name, active, created, last_login FROM users WHERE company_id = ? ORDER BY id", (company_id,)))
@@ -53,7 +53,7 @@ def company_detail(company_id: int, user: dict = owner, conn: Conn = Depends(get
 
 
 @router.patch("/companies/{company_id}")
-def update_company(company_id: int, body: CompanyUpdate, user: dict = owner, conn: Conn = Depends(get_db)):
+def update_company(company_id: int, body: CompanyUpdate, user: dict = owner, conn: Conn = Depends(get_db, scope="function")):
     get_company(conn, company_id)
     changes = body.model_dump(exclude_none=True)
     if "name" in changes and conn.execute("SELECT 1 FROM companies WHERE lower(name) = lower(?) AND id != ?", (changes["name"], company_id)).fetchone():
@@ -65,26 +65,26 @@ def update_company(company_id: int, body: CompanyUpdate, user: dict = owner, con
 
 
 @router.post("/companies/{company_id}/users", status_code=201)
-def add_client_user(company_id: int, body: ClientUserCreate, user: dict = owner, conn: Conn = Depends(get_db)):
+def add_client_user(company_id: int, body: ClientUserCreate, user: dict = owner, conn: Conn = Depends(get_db, scope="function")):
     get_company(conn, company_id)
     return create_client_user(conn, company_id, body.username, body.password, body.display_name, user["username"])
 
 
 @router.post("/users/{username}/reset-password")
-def reset_password(username: str, user: dict = owner, conn: Conn = Depends(get_db)):
+def reset_password(username: str, user: dict = owner, conn: Conn = Depends(get_db, scope="function")):
     target = conn.execute("SELECT id, role FROM users WHERE username = ?", (username,)).fetchone()
     if target is None:
         raise HTTPException(404, "User not found.")
     if target["role"] == "owner" and username != user["username"]:
         raise HTTPException(403, "Another owner's password cannot be reset here.")
     password = generate_password()
-    conn.execute("UPDATE users SET password_hash = ?, active = 1 WHERE id = ?", (security.hash_password(password), target["id"]))
+    conn.execute("UPDATE users SET password_hash = ?, active = 1, token_version = token_version + 1 WHERE id = ?", (security.hash_password(password), target["id"]))
     audit(conn, user["username"], "password.reset", username)
     return {"username": username, "password": password, "note": "Shown once. Give it to the user and ask them to change it."}
 
 
 @router.post("/companies/{company_id}/agents", status_code=201)
-def company_agent(company_id: int, user: dict = owner, conn: Conn = Depends(get_db)):
+def company_agent(company_id: int, user: dict = owner, conn: Conn = Depends(get_db, scope="function")):
     company = get_company(conn, company_id)
     name = "agent-" + str(company_id) + "-" + str(conn.execute("SELECT COUNT(*) FROM agents WHERE company_id = ?", (company_id,)).fetchone()[0] + 1)
     key, key_hash = security.new_agent_key()
@@ -95,19 +95,19 @@ def company_agent(company_id: int, user: dict = owner, conn: Conn = Depends(get_
 
 # ---------------- client: only my own company ----------------
 @router.get("/client/status")
-def client_status(user: dict = client_only, conn: Conn = Depends(get_db)):
+def client_status(user: dict = client_only, conn: Conn = Depends(get_db, scope="function")):
     company = get_company(conn, user["company_id"])
     return {"company": {"name": company["name"], "status": company["status"], "plan": company["plan"]},
             "status": company_status(conn, company["id"]), "onboarding": onboarding_checklist(conn, company["id"])}
 
 
 @router.get("/client/assets")
-def client_assets(user: dict = client_only, conn: Conn = Depends(get_db)):
+def client_assets(user: dict = client_only, conn: Conn = Depends(get_db, scope="function")):
     return rows(conn.execute("SELECT name, type, ip, status, last_seen FROM assets WHERE company_id = ? ORDER BY name", (user["company_id"],)))
 
 
 @router.get("/client/alerts")
-def client_alerts(status: str | None = None, limit: int = Query(default=30, ge=1, le=100), user: dict = client_only, conn: Conn = Depends(get_db)):
+def client_alerts(status: str | None = None, limit: int = Query(default=30, ge=1, le=100), user: dict = client_only, conn: Conn = Depends(get_db, scope="function")):
     sql, args = "SELECT id, ts, title, severity, status, source, target FROM alerts WHERE company_id = ?", [user["company_id"]]
     if status:
         sql += " AND status = ?"; args.append(status)
@@ -115,7 +115,7 @@ def client_alerts(status: str | None = None, limit: int = Query(default=30, ge=1
 
 
 @router.get("/client/events")
-def client_events(limit: int = Query(default=30, ge=1, le=100), user: dict = client_only, conn: Conn = Depends(get_db)):
+def client_events(limit: int = Query(default=30, ge=1, le=100), user: dict = client_only, conn: Conn = Depends(get_db, scope="function")):
     return rows(conn.execute(
         "SELECT id, ts, title, severity, category, source, target FROM events WHERE company_id = ? ORDER BY ts DESC, id DESC LIMIT ?",
         (user["company_id"], limit)))

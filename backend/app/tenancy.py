@@ -43,6 +43,8 @@ def create_client_user(conn: Conn, company_id: int, username: str | None, passwo
         company = conn.execute("SELECT name FROM companies WHERE id = ?", (company_id,)).fetchone()
         username = unique_username(conn, slug(company["name"]) + ".admin")
     generated = password is None
+    if password is not None:
+        security.check_password_policy(password, username)
     password = password or generate_password()
     conn.execute("INSERT INTO users (username, password_hash, role, created, company_id, display_name) VALUES (?,?,?,?,?,?)",
                  (username, security.hash_password(password), "client", now(), company_id, display_name))

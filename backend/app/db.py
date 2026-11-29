@@ -29,7 +29,8 @@ class Conn(sqlite3.Connection):
 USERS_DDL = """CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY, username TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL,
     role TEXT NOT NULL CHECK (role IN ('viewer','analyst','admin','owner','client')), active INTEGER NOT NULL DEFAULT 1, created TEXT NOT NULL,
-    company_id INTEGER NOT NULL DEFAULT 0, display_name TEXT NOT NULL DEFAULT '', last_login TEXT
+    company_id INTEGER NOT NULL DEFAULT 0, display_name TEXT NOT NULL DEFAULT '', last_login TEXT,
+    token_version INTEGER NOT NULL DEFAULT 0, totp_secret TEXT, totp_enabled INTEGER NOT NULL DEFAULT 0
 );"""
 
 ASSETS_DDL = """CREATE TABLE IF NOT EXISTS assets (
@@ -98,6 +99,28 @@ CREATE TABLE IF NOT EXISTS containment (
     key TEXT NOT NULL, ts TEXT NOT NULL, incident_id INTEGER, actor TEXT, UNIQUE (type, key)
 );
 {ASSETS_DDL}
+
+-- Where alerts are delivered. company_id 0 = MIRSA staff channels (receive alerts from every company).
+CREATE TABLE IF NOT EXISTS channels (
+    id INTEGER PRIMARY KEY, company_id INTEGER NOT NULL DEFAULT 0,
+    kind TEXT NOT NULL CHECK (kind IN ('email','webhook','telegram','whatsapp')),
+    target TEXT NOT NULL, secret TEXT NOT NULL DEFAULT '', label TEXT NOT NULL DEFAULT '',
+    min_severity TEXT NOT NULL DEFAULT 'High', quiet_start INTEGER, quiet_end INTEGER, tz_offset_min INTEGER NOT NULL DEFAULT 0,
+    lang TEXT NOT NULL DEFAULT 'en', weekly_report INTEGER NOT NULL DEFAULT 1, active INTEGER NOT NULL DEFAULT 1,
+    created TEXT NOT NULL, last_status TEXT, last_attempt TEXT
+);
+CREATE TABLE IF NOT EXISTS report_links (
+    id INTEGER PRIMARY KEY, company_id INTEGER NOT NULL, token_hash TEXT NOT NULL UNIQUE, created TEXT NOT NULL, created_by TEXT
+);
+CREATE TABLE IF NOT EXISTS leads (
+    id INTEGER PRIMARY KEY, ts TEXT NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL, company TEXT NOT NULL DEFAULT '',
+    message TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'New'
+);
+CREATE TABLE IF NOT EXISTS enforcement (
+    id INTEGER PRIMARY KEY, agent_id INTEGER NOT NULL, type TEXT NOT NULL, key TEXT NOT NULL, state TEXT NOT NULL,
+    detail TEXT NOT NULL DEFAULT '', ts TEXT NOT NULL, UNIQUE (agent_id, type, key)
+);
+CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS audit_log (
     id INTEGER PRIMARY KEY, ts TEXT NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL, detail TEXT NOT NULL DEFAULT ''
 );
@@ -155,6 +178,9 @@ def migrate(conn):
         conn.executescript(USERS_DDL.replace("IF NOT EXISTS ", ""))
         conn.execute("INSERT INTO users (id, username, password_hash, role, active, created) SELECT id, username, password_hash, role, active, created FROM users_old")
         conn.execute("DROP TABLE users_old")
+    for col, ddl in (("token_version", "INTEGER NOT NULL DEFAULT 0"), ("totp_secret", "TEXT"), ("totp_enabled", "INTEGER NOT NULL DEFAULT 0")):
+        if col not in columns("users"):
+            conn.execute("ALTER TABLE users ADD COLUMN " + col + " " + ddl)
     for table in ("agents", "events", "alerts", "incidents"):
         if "company_id" not in columns(table):
             conn.execute("ALTER TABLE " + table + " ADD COLUMN company_id INTEGER NOT NULL DEFAULT 0")

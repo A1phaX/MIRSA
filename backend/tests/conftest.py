@@ -7,6 +7,9 @@ os.environ["MIRSA_DB"] = os.path.join(_dir, "test.db")
 os.environ["MIRSA_SECRET"] = "test-secret-key-that-is-long-enough-for-hs256-signing"
 os.environ["MIRSA_ADMIN_PASSWORD"] = "admin-password-123"
 os.environ["MIRSA_SEED"] = "0"   # the owner/demo seed has its own test
+os.environ["MIRSA_NOTIFY_SYNC"] = "1"
+os.environ["MIRSA_ALLOW_PRIVATE_WEBHOOKS"] = "1"
+os.environ["MIRSA_JOBS"] = "0"
 
 import pytest
 from fastapi.testclient import TestClient
@@ -26,7 +29,7 @@ def clean_state(client):
     """Each test starts with empty data (users and built-in rules are kept)."""
     from app.db import session
     with session() as conn:
-        for table in ("alert_events", "timeline", "playbook_steps", "containment", "alerts", "incidents", "events", "assets", "audit_log"):
+        for table in ("alert_events", "timeline", "playbook_steps", "containment", "alerts", "incidents", "events", "assets", "audit_log", "channels", "report_links", "leads", "enforcement", "settings"):
             conn.execute("DELETE FROM " + table)
         conn.execute("UPDATE rules SET triggered = 0, enabled = 1")
         conn.execute("DELETE FROM rules WHERE builtin = 0")

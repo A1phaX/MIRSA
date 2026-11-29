@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="./js/boot.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign in | MIRSA Cyber</title>
@@ -8,6 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./css/portal.css">
+    <link rel="stylesheet" href="./css/theme.css">
+    <script src="./js/i18n-data.js" defer></script>
+    <script src="./js/ui.js" defer></script>
     <script src="./js/portal-common.js" defer></script>
     <script src="./js/login.js" defer></script>
 </head>
@@ -22,6 +26,7 @@
         <p class="sub">Owners, staff and client companies sign in here.</p>
         <div class="field"><label for="username">Username</label><input id="username" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required></div>
         <div class="field"><label for="password">Password</label><div class="pw"><input id="password" name="password" type="password" autocomplete="current-password" required><button type="button" id="toggle-pw" aria-label="Show password">Show</button></div></div>
+        <div class="field" id="otp-field" hidden><label for="otp">Code from your authenticator app</label><input id="otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456"></div>
         <p class="form-error" id="form-error" role="alert"></p>
         <button class="btn primary" type="submit" id="submit-btn">Sign in</button>
         <p class="auth-note">You will land on the Owner console, your client portal, or the staff dashboard, depending on your account. After 5 wrong attempts sign-in pauses for a few minutes.</p>

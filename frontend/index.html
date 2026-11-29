@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="./js/boot.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MIRSA Cyber | Security monitoring you can understand</title>
@@ -11,10 +12,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./css/landing.css">
-    <script>
-        // Browsers without cross-page view transitions get a simple fade instead
-        if (!("PageRevealEvent" in window)) document.documentElement.classList.add("vt-fallback");
-    </script>
+    <link rel="stylesheet" href="./css/theme.css">
+    <script src="./js/i18n-data.js" defer></script>
+    <script src="./js/ui.js" defer></script>
     <script src="./js/landing.js" defer></script>
 </head>
 <body>
@@ -34,7 +34,8 @@
         <a href="#how">How we work</a>
         <a href="#features">Features</a>
         <a href="#trust">Trust</a>
-        <a href="#feedback">Feedback</a>
+        <a href="#services">Services</a>
+        <a href="#contact">Contact</a>
         <a href="#faq">FAQ</a>
     </nav>
     <div class="header-actions">
@@ -150,17 +151,31 @@
         </div>
     </section>
 
-    <!-- FEEDBACK -->
-    <section class="section" id="feedback">
+    <!-- SERVICES -->
+    <section class="section" id="services">
         <div class="section-head reveal">
-            <p class="eyebrow">Client feedback</p>
-            <h2>What early evaluators are telling us.</h2>
-            <p class="note-box">These three quotes are placeholders that show the layout. Replace them with real, approved client feedback before this page goes public.</p>
+            <p class="eyebrow">Managed by people</p>
+            <h2>Software that watches, and a team that answers.</h2>
+            <p>You do not need a security department. MIRSA people review what the software finds and tell you what to do in plain language.</p>
         </div>
         <div class="cards three">
-            <figure class="quote reveal"><blockquote>"I can finally tell in ten seconds whether today is a normal day or not."</blockquote><figcaption><b>Head of IT</b><span>Sample feedback &middot; regional services company</span></figcaption></figure>
-            <figure class="quote reveal"><blockquote>"The playbook told my junior analyst exactly what to do next, and who had approved it."</blockquote><figcaption><b>Security lead</b><span>Sample feedback &middot; software company</span></figcaption></figure>
-            <figure class="quote reveal"><blockquote>"Reports for the auditors took minutes instead of an afternoon."</blockquote><figcaption><b>Operations manager</b><span>Sample feedback &middot; healthcare administration</span></figcaption></figure>
+            <article class="card reveal"><h3>Plain-language alerts</h3><p>Every alert says what happened, why it matters and the steps to take, in English, Arabic, Spanish or French.</p></article>
+            <article class="card reveal"><h3>Weekly summary for managers</h3><p>One page with your status, what changed and what needs attention. Sent to email, WhatsApp, Telegram or a team chat, with a link you can share.</p></article>
+            <article class="card reveal"><h3>Help when it matters</h3><p>Critical alerts reach you straight away, with quiet hours for the rest. Containment steps are approved by a person and recorded.</p></article>
+        </div>
+    </section>
+
+    <!-- EARLY ACCESS -->
+    <section class="section" id="feedback">
+        <div class="section-head reveal">
+            <p class="eyebrow">Early access</p>
+            <h2>We are choosing our first pilot clients.</h2>
+            <p class="note-box">MIRSA is new, so we do not publish client quotes we have not earned. Pilot clients get hands-on onboarding and a direct line to the team that builds the product.</p>
+        </div>
+        <div class="cards three">
+            <article class="card reveal"><h3>What pilots get</h3><p>Setup of your monitors, tuned alert thresholds, and the weekly summary from the first week.</p></article>
+            <article class="card reveal"><h3>What we ask</h3><p>Honest feedback on what is clear and what is not, and permission to improve the product with it.</p></article>
+            <article class="card reveal"><h3>Compliance support</h3><p>Monitoring and reporting that supports ISO/IEC 27001 and Bahrain PDPL programmes. It is evidence for your auditors, not a certificate.</p></article>
         </div>
     </section>
 
@@ -185,14 +200,27 @@
         <p>Explore the live demo now, or tell us about your environment.</p>
         <div class="hero-cta">
             <a class="btn primary big" href="app.html" data-app-link>Open the live demo</a>
-            <a class="btn ghost big" href="mailto:hello@mirsa.example">Contact MIRSA</a>
+            <a class="btn ghost big" href="#contact">Contact MIRSA</a>
         </div>
+    </section>
+
+    <section class="section narrow" id="contact">
+        <div class="section-head reveal"><p class="eyebrow">Contact</p><h2>Tell us about your environment.</h2><p id="contact-direct" hidden></p></div>
+        <form class="contact-form reveal" id="contact-form" novalidate>
+            <label>Your name<input name="name" type="text" required maxlength="80" autocomplete="name"></label>
+            <label>Work email<input name="email" type="email" required maxlength="120" autocomplete="email"></label>
+            <label>Company<input name="company" type="text" maxlength="80" autocomplete="organization"></label>
+            <label>How can we help?<textarea name="message" rows="4" maxlength="800"></textarea></label>
+            <input class="hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <p class="form-msg" id="contact-msg" role="status"></p>
+            <button class="btn primary big" type="submit">Send</button>
+        </form>
     </section>
 </main>
 
 <footer class="site-footer">
     <div class="brand"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l11 4v8c0 7-4.5 11.5-11 14C9.5 26.5 5 22 5 15V7l11-4z"/><path d="M11 20v-8l5 5 5-5v8"/></svg><span class="brand-text"><b>MIRSA</b><small class="cyber-tag">Cyber Defense</small></span></div>
-    <p>Security monitoring and incident response. Founded 2026. Early access.</p>
+    <p>Security monitoring and incident response. Founded 2026. Early access. <span id="site-version"></span></p>
     <nav aria-label="Footer"><a href="#what">What it is</a><a href="#how">How we work</a><a href="#trust">Trust</a><a href="app.html" data-app-link>Demo</a></nav>
 </footer>
 
@@ -201,5 +229,6 @@
     <a class="btn primary" href="app.html" data-app-link>Open the live demo</a>
     <a class="btn ghost" href="login.html">Sign in</a>
 </div>
+<script src="./js/contact.js" defer></script>
 </body>
 </html>

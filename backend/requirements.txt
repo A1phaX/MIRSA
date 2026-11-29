@@ -1,4 +1,4 @@
-fastapi>=0.115
+fastapi>=0.121   # 0.121 added scope="function", which commits the database before the reply is sent
 uvicorn[standard]>=0.30
 PyJWT>=2.8
 # only needed to run the tests:

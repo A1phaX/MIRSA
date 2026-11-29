@@ -347,7 +347,7 @@ def run_step(conn: Conn, incident_id: int, step_id: int, user: dict, undo: bool 
     actor = user["username"]
     if kind in CONTROL_TYPES:
         # Changing the environment is an admin decision, enforced on the server
-        if user["role"] != "admin":
+        if user["role"] not in ("admin", "owner"):
             raise HTTPException(403, "Only an administrator can approve containment actions.")
         if undo:
             if control_active(conn, kind, value):

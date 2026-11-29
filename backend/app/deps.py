@@ -1,5 +1,6 @@
 """Shared FastAPI dependencies."""
 from .db import connect
+from . import notify
 from .hub import hub
 
 
@@ -12,6 +13,7 @@ def get_db():
         conn.commit()
         for message in conn.pending:
             hub.publish(message)
+        notify.after_commit(conn.pending)
     except Exception:
         conn.rollback()
         raise
