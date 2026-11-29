@@ -1,14 +1,21 @@
-# Render Blueprint: deploys MIRSA (API + website) as one free web service.
-# Free tier notes: sleeps after 15 min idle; the SQLite database resets when it restarts
-# (owner + demo accounts are re-created from backend/seed_accounts.json).
+# Render Blueprint: deploys MIRSA (API + website) as one web service.
+#
+# FREE plan: sleeps after 15 min idle, and the SQLite database is ERASED whenever the service restarts
+# (the owner + demo accounts are re-created from backend/seed_accounts.json, but client data is lost).
+# For real clients use a paid plan with a disk: uncomment the "disk" block and the MIRSA_DB line below.
+# Until then, download a backup from the owner console (Settings > Backup) regularly.
 services:
   - type: web
     name: mirsa
     runtime: python
-    plan: free
+    plan: free            # change to "starter" to attach a disk
     buildCommand: pip install -r backend/requirements.txt
-    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
     healthCheckPath: /api/v1/health
+    # disk:
+    #   name: mirsa-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.3
@@ -18,3 +25,19 @@ services:
         generateValue: true          # password for the built-in "admin" staff account
       - key: MIRSA_CORS_ORIGINS
         value: https://mirsa.onrender.com   # change if Render gives your service a different address
+      - key: MIRSA_PUBLIC_URL
+        value: https://mirsa.onrender.com   # used in emails and in the one-line agent install command
+      - key: MIRSA_TRUST_PROXY
+        value: "1"                   # Render sits in front: read the real visitor address
+      # - key: MIRSA_DB
+      #   value: /var/data/mirsa.db
+      # - key: MIRSA_PERSISTENT
+      #   value: "1"
+      # - key: MIRSA_CONTACT_EMAIL     # shown on the website; leave unset to use the built-in contact form
+      #   value: hello@yourdomain.com
+      # - key: MIRSA_SMTP_HOST         # needed to send alert and report emails (any SMTP provider)
+      #   value: smtp.yourprovider.com
+      # - key: MIRSA_SMTP_USER
+      #   value: ...
+      # - key: MIRSA_SMTP_PASSWORD
+      #   sync: false
