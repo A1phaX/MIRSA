@@ -27,7 +27,13 @@
         side.append(al, ob); grid.append(sys, side);
         const ev = el("section", "panel"); ev.append(el("h2", "", "Latest activity"), el("p", "hint", "The most recent security events from your systems.")); slot.events = el("div", "table-wrap"); ev.appendChild(slot.events);
         const note = el("p", "sim-note", "You can see only your own company's data. Account " + me.username + " is read-only.");
-        page.append(head, slot.banner, slot.cards, grid, ev, note);
+        const extras = el("div", "grid-2"); extras.style.marginTop = "22px";
+        const left = el("div"), right = el("div"); left.style.display = right.style.display = "grid"; left.style.gap = right.style.gap = "22px";
+        left.append(FEAT.reportCard({ kind: "client" }), FEAT.channelsPanel({ kind: "client" }));
+        const help = el("section", "panel"); help.append(el("h2", "", "Something look wrong?"), el("p", "hint", "Got an email that feels off? Tell your MIRSA team before anyone clicks."), FEAT.phishingButton());
+        right.append(FEAT.securityPanel(me), help);
+        extras.append(left, right);
+        page.append(head, slot.banner, slot.cards, grid, ev, extras, note);
         app.appendChild(page);
     }
 
@@ -54,7 +60,11 @@
                 li.append(t, el("span", "pill st-" + a.status.toLowerCase(), a.status)); return li; }));
             slot.alerts.replaceChildren(list(alerts, "No alerts. All quiet.", (a) => {
                 const li = el("li"); const t = el("div"); t.append(el("span", "", a.title), el("small", "", ago(a.ts) + " - " + a.status));
-                li.append(t, el("span", "pill sev-" + a.severity.toLowerCase(), a.severity)); return li; }));
+                li.append(t, el("span", "pill sev-" + a.severity.toLowerCase(), a.severity));
+                li.style.cursor = "pointer"; li.tabIndex = 0;
+                const open = () => MIRSA.openModal(a.title, ago(a.ts) + " - " + a.status, (d) => { d.appendChild(FEAT.guidanceBlock(a)); const x = el("div", "dialog-actions"); x.appendChild(MIRSA.button("Close", "primary", MIRSA.closeModal)); d.appendChild(x); });
+                li.addEventListener("click", open); li.addEventListener("keydown", (e) => { if (e.key === "Enter") open(); });
+                return li; }));
             slot.onboarding.replaceChildren(MIRSA.checklist(s.onboarding));
             if (!events.length) slot.events.replaceChildren(el("p", "empty", "No events yet."));
             else {

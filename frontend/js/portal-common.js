@@ -26,7 +26,23 @@ const MIRSA = (function () {
     const token = () => store.get(TOKEN_KEY) || memToken;
     const user = () => { try { return JSON.parse(store.get(USER_KEY) || "null"); } catch (e) { return null; } };
     function saveSession(t, u) { memToken = t; store.set(TOKEN_KEY, t); store.set(USER_KEY, JSON.stringify(u)); }
-    function signOut() { memToken = null; store.del(TOKEN_KEY); store.del(USER_KEY); location.href = "login.html"; }
+    function signOut() {
+        // end the session on the server too (this also ends it on other devices), then forget it here
+        const t = token();
+        const finish = () => { memToken = null; store.del(TOKEN_KEY); store.del(USER_KEY); location.href = "login.html"; };
+        if (!t) { finish(); return; }
+        fetch(API + "/api/v1/auth/logout", { method: "POST", headers: { Authorization: "Bearer " + t } }).then(finish, finish);
+    }
+    // a password change returns a new token, because the old ones stop working
+    function replaceToken(t) { memToken = t; store.set(TOKEN_KEY, t); }
+    function origin() { return API || location.origin; }
+    async function download(path, filename) {
+        const response = await fetch(API + "/api/v1" + path, { headers: { Authorization: "Bearer " + token() } });
+        if (!response.ok) throw new Error("Download failed (" + response.status + ").");
+        const url = URL.createObjectURL(await response.blob());
+        const a = document.createElement("a"); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
 
     async function api(path, options = {}) {
         const headers = { "Content-Type": "application/json" };
@@ -198,5 +214,5 @@ const MIRSA = (function () {
         b.appendChild(rp); setTimeout(() => rp.remove(), 600);
     });
 
-    return { api, el, $, user, token, saveSession, signOut, guard, home, toast, openModal, closeModal, button, field, input, copy, showCredentials, ago, statusBanner, statePill, checklist, header };
+    return { api, el, $, user, token, saveSession, signOut, replaceToken, origin, download, guard, home, toast, openModal, closeModal, button, field, input, copy, showCredentials, ago, statusBanner, statePill, checklist, header };
 })();

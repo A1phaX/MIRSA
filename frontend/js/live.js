@@ -212,7 +212,7 @@ function liveConnect() {
     socket.onmessage = (message) => {
         let data = null;
         try { data = JSON.parse(message.data); } catch (e) { return; }
-        if (data && /^(event|alert|incident)\./.test(data.type || "")) liveSchedule();
+        if (data && /^(event|alert|incident|rule)\./.test(data.type || "")) liveSchedule();
     };
     socket.onclose = () => {
         LIVE.socketOpen = false;
@@ -264,6 +264,8 @@ function liveEnter(user) {
     document.querySelectorAll(".seg-btn[data-range]").forEach((button) => { if (button.dataset.range !== "24h") button.hidden = true; });
     RANGES["24h"].subtitle = "Real events per hour from the MIRSA server. Select any bar for details.";
     if (typeof setChartRange === "function") setChartRange("24h");
+    const simButton = document.getElementById("sim-run-btn");
+    if (simButton) simButton.hidden = true;       // the scripted attack is demo-only
     window.bucketDetail = liveBucketDetail;       // insights.js looks this up at call time
 
     const banner = document.querySelector(".sim-banner");
@@ -275,6 +277,7 @@ function liveEnter(user) {
     if (subtitle) subtitle.textContent = RANGES["24h"].subtitle;
 
     liveConnect();
+    if (typeof lrStart === "function") lrStart();   // cases, containment and rules now come from the server
     LIVE.pollTimer = setInterval(() => liveLoad(false).catch(liveHandleError), 30000);
     renderFeedStatus();
     renderAll();

@@ -43,7 +43,12 @@
         staffPanel.append(el("h2", "", "Team and accounts"), el("p", "hint", "Platform staff and every client login. Disable an account to cut its access at once."));
         slots.staff = el("div", "table-wrap"); staffPanel.appendChild(slots.staff);
 
-        page.append(head, slots.cards, panel, staffPanel);
+        slots.leads = el("section", "panel");
+        slots.ops = el("section", "panel");
+        const mine = FEAT.channelsPanel({ kind: "owner", companyId: 0 });
+        const secure = FEAT.securityPanel(me);
+        const two = el("div", "grid-2"); two.style.marginTop = "22px"; two.append(secure, mine);
+        page.append(head, slots.cards, panel, staffPanel, slots.leads, slots.ops, two);
         app.appendChild(page);
     }
 
@@ -55,6 +60,32 @@
             renderCards(); renderTable(); renderStaff();
             if (manual) toast("Refreshed.");
         } catch (e) { toast(e.message, true); }
+    }
+
+    async function loadOps() {
+        try {
+            const leads = await api("/leads");
+            slots.leads.replaceChildren(el("h2", "", "Enquiries from the website"), el("p", "hint", "People who used the contact form on the landing page."));
+            if (!leads.length) slots.leads.appendChild(el("p", "empty", "No enquiries yet."));
+            else {
+                const ul = el("ul", "list");
+                leads.slice(0, 20).forEach((l) => {
+                    const li = el("li"); const t = el("div");
+                    t.append(el("span", "", l.name + " - " + l.email + (l.company ? " (" + l.company + ")" : "")), el("small", "", l.message), el("small", "", ago(l.ts) + " - " + l.status));
+                    li.append(t, button(l.status === "New" ? "Mark contacted" : "Reopen", "small", async () => { try { await api("/leads/" + l.id, { method: "PATCH", body: { status: l.status === "New" ? "Contacted" : "New" } }); loadOps(); } catch (e) { toast(e.message, true); } }));
+                    ul.appendChild(li);
+                });
+                slots.leads.appendChild(ul);
+            }
+        } catch (e) { slots.leads.replaceChildren(el("p", "empty", e.message)); }
+        try {
+            const st = await api("/admin/status");
+            slots.ops.replaceChildren(el("h2", "", "Platform health"), el("p", "hint", "Version " + st.version + (st.commit && st.commit !== "unknown" ? " (" + st.commit + ")" : "") + " - database " + (st.persistent_storage ? "is saved between restarts" : "is NOT persistent")));
+            if (st.warnings && st.warnings.length) { const ul = el("ul", "list"); st.warnings.forEach((w) => { const li = el("li"); li.appendChild(el("span", "", w)); ul.appendChild(li); }); slots.ops.appendChild(ul); }
+            const row = el("div", "toolbar"); row.style.marginTop = "12px";
+row.append(button("Download a backup", "small", async () => { try { await MIRSA.download("/admin/backup", "mirsa-backup.db"); } catch (e) { toast(e.message, true); } }));
+            slots.ops.appendChild(row);
+        } catch (e) { slots.ops.replaceChildren(el("p", "empty", e.message)); }
     }
 
     function stat(label, value, cls) { const s = el("div", "stat " + (cls || "")); s.append(el("span", "", label), el("strong", "", value)); return s; }
@@ -202,7 +233,10 @@
                 try { const r = await api("/companies/" + c.id + "/agents", { method: "POST" }); MIRSA.openModal("Agent key", "Use it with agent/mirsa_agent.py on the client's machine.", (dd) => {
                     const box = el("div", "cred"); const row = el("div"); const l = el("div"); l.style.display = "block"; l.append(el("span", "", r.name), el("br"), el("code", "", r.api_key));
                     row.append(l, button("Copy", "small", () => MIRSA.copy(r.api_key, "Key"))); box.appendChild(row);
-                    dd.append(box, el("p", "warn-box", "Shown once. Only a hash is stored."), (() => { const a = el("div", "dialog-actions"); a.appendChild(button("Done", "primary", closeModal)); return a; })()); }); load(); } catch (e) { toast(e.message, true); }
+                    const cmdBox = el("div", "cred"); const cmdRow = el("div"); const cl = el("div"); cl.style.display = "block"; cl.append(el("span", "", "One-line install (Linux)"), el("br"), el("code", "", "loading..."));
+                    cmdRow.append(cl, button("Copy", "small", () => MIRSA.copy(cl.querySelector("code").textContent, "Command"))); cmdBox.appendChild(cmdRow);
+                    api("/install-command").then((ic) => { cl.querySelector("code").textContent = ic.command.replace("<your key>", r.api_key); }).catch(() => { cmdBox.remove(); });
+                    dd.append(box, cmdBox, el("p", "warn-box", "Shown once. Only a hash is stored."), (() => { const a = el("div", "dialog-actions"); a.appendChild(button("Done", "primary", closeModal)); return a; })()); }); load(); } catch (e) { toast(e.message, true); }
             }));
             agentsBox.lastChild.style.marginTop = "10px";
             left.append(ob, usersBox, agentsBox);
@@ -218,7 +252,7 @@
             if (!c.recent_alerts.length) all.appendChild(el("li", "", "No alerts."));
             c.recent_alerts.forEach((a) => { const li = el("li"); const t = el("div"); t.append(el("span", "", a.title), el("small", "", a.source + " to " + a.target + " - " + ago(a.ts) + " - " + a.status)); li.append(t, el("span", "pill sev-" + a.severity.toLowerCase(), a.severity)); all.appendChild(li); });
             alertsBox.appendChild(all);
-            right.append(assetsBox, alertsBox);
+            right.append(assetsBox, alertsBox, FEAT.reportCard({ kind: "owner", companyId: c.id }), FEAT.channelsPanel({ kind: "owner", companyId: c.id }));
             cols.append(left, right); d.appendChild(cols);
 
             const actions = el("div", "dialog-actions");
@@ -251,5 +285,6 @@
 
     build();
     load();
+    loadOps();
     timer = setInterval(() => { if (!document.hidden && !document.querySelector(".modal")) load(); }, 15000);
 })();

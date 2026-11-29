@@ -17,13 +17,18 @@
         if (!username || !password) { error.textContent = "Enter your username and password."; return; }
         submit.disabled = true; submit.textContent = "Signing in...";
         try {
-            const data = await MIRSA.api("/auth/login", { method: "POST", body: { username, password }, noRedirect: true });
+            const data = await MIRSA.api("/auth/login", { method: "POST", body: { username, password, otp: MIRSA.$("#otp").value.trim() || undefined }, noRedirect: true });
             MIRSA.saveSession(data.access_token, data.user);
             document.body.classList.add("page-leaving");
             setTimeout(() => { location.href = MIRSA.home(data.user); }, 180);
         } catch (e) {
-            error.textContent = e.message;
             submit.disabled = false; submit.textContent = "Sign in";
+            if (e.message === "OTP_REQUIRED" || /OTP_REQUIRED/.test(e.message)) {
+                MIRSA.$("#otp-field").hidden = false; MIRSA.$("#otp").focus();
+                error.textContent = window.UI ? UI.t("Enter the 6-digit code from your authenticator app.") : "Enter the 6-digit code from your authenticator app.";
+                return;
+            }
+            error.textContent = e.message;
             MIRSA.$("#password").value = ""; MIRSA.$("#password").focus();
         }
     });

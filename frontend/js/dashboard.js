@@ -37,23 +37,11 @@ const VIEWS = {
     reports: { title: "Reports", subtitle: "Export the simulated data held in this session." },
     settings: { title: "Settings", subtitle: "Dashboard preferences." },
     about: { title: "About MIRSA", subtitle: "Our mission, what we are building and where we are heading." },
-    vulnerabilities: {
-        title: "Vulnerabilities", subtitle: "Known weaknesses across monitored assets.",
-        placeholder: {
-            text: "Vulnerability tracking will list weaknesses found on each asset, ranked by severity.",
-            needs: ["Monitoring agents that report installed software", "A vulnerability database feed", "The Python backend and database"]
-        }
-    },
+    vulnerabilities: { title: "Exposure and hygiene", subtitle: "Systems that are down, silent or under pressure." },
     rules: { title: "Detection Rules", subtitle: "Rules that turn simulated events into alerts." },
     incidents: { title: "Incidents", subtitle: "Investigate cases, respond and resolve them." },
     containment: { title: "Containment", subtitle: "Blocked addresses, isolated hosts and disabled accounts (simulated)." },
-    intelligence: {
-        title: "Intelligence", subtitle: "Threat intelligence and indicators.",
-        placeholder: {
-            text: "Threat intelligence will match your events against known malicious addresses and techniques.",
-            needs: ["Threat intelligence feeds", "An event correlation engine", "The Python backend"]
-        }
-    }
+    intelligence: { title: "Threat intelligence", subtitle: "Who is acting on your systems, built from your own events." }
 };
 
 // -----------------------------------------------------
@@ -871,10 +859,11 @@ function openAlertDetail(alertId) {
         ["Target", alert.target],
         ["Raised", formatDateTime(alert.time)],
         ["Detected by", alert.ruleName ? "Rule: " + alert.ruleName : (alert.category || "Simulated detection")],
+        ["Guidance", typeof FEAT !== "undefined" ? FEAT.guidanceBlock(alert) : "-"],
         ["Evidence", alert.evidence ? alert.evidence.length + " related events" : "Not recorded"],
         ["Resolution", alert.resolution ? alert.resolution.outcome + (alert.resolution.notes ? ": " + alert.resolution.notes : "") : "Not resolved"],
         ["Alert ID", "ALR-" + String(alert.id).padStart(5, "0")],
-        ["Data origin", "Simulated. Status changes are kept in this browser session only."]
+        ["Data origin", state.mode === "live" ? "Live. Status changes are saved on the MIRSA server." : "Simulated. Status changes are kept in this browser session only."]
     ], actions);
 }
 
@@ -1035,6 +1024,8 @@ function applyNavigation() {
     if (viewKey === "incidents") { renderIncidentList(); renderIncidentDetail(true); }
     if (viewKey === "containment") renderContainment();
     if (viewKey === "reports") renderReports();
+    if (viewKey === "vulnerabilities" && typeof renderExposure === "function") renderExposure();
+    if (viewKey === "intelligence" && typeof renderIntel === "function") renderIntel();
 
     setSidebar(false);
     setNotificationPanel(false);
@@ -1953,11 +1944,18 @@ function renderIncidentDetail(force) {
 
     const reportButton = createEl("button", "btn", "Download case report");
     reportButton.type = "button";
-    reportButton.addEventListener("click", () => downloadText(incidentLabel(incident) + "-report.txt", buildIncidentReport(incident)));
+    reportButton.addEventListener("click", async () => {
+        if (state.mode === "live" && incident.synced && typeof lrServerReport === "function") {
+            try { downloadText(incidentLabel(incident) + "-report.txt", await lrServerReport(incident)); return; } catch (e) { showToast(e.message); }
+        }
+        downloadText(incidentLabel(incident) + "-report.txt", buildIncidentReport(incident));
+    });
     const reportRow = createEl("div", "button-row");
     reportRow.appendChild(reportButton);
 
-    const disclaimer = createEl("p", "note", "Response steps are simulated. They change this dashboard only. MIRSA is not connected to any firewall, host or directory. Cases live in this browser session only.");
+    const disclaimer = createEl("p", "note", state.mode === "live"
+        ? "Cases, notes and approvals are saved on the MIRSA server and recorded in the audit log. Blocks and isolations are recorded as the desired state; they take effect on a machine when a MIRSA agent running with enforcement turned on applies them."
+        : "Response steps are simulated. They change this dashboard only. MIRSA is not connected to any firewall, host or directory. Cases live in this browser session only.");
 
     host.append(header, controls);
     if (banner) host.appendChild(banner);
