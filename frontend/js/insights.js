@@ -226,7 +226,7 @@ function renderActivityChart(force) {
     const unitWord = RANGES[chartRange].unit;
 
     const svg = svgEl("svg", { viewBox: "0 0 " + width + " " + height, role: "group",
-        "aria-label": "Bar chart of simulated security events per " + unitWord + ". Each bar opens its details." });
+        "aria-label": "Bar chart of "  + (state.mode === "live" ? "" : "simulated ") + "security events per " + unitWord + ". Each bar opens its details." });
     const defs = svgEl("defs");
     addGradient(defs, "barLow", "#6366F1", "#25255C");
     addGradient(defs, "barHigh", "#38BDF8", "#12456B");
@@ -248,7 +248,7 @@ function renderActivityChart(force) {
         const x = left + index * slot + (slot - barWidth) / 2;
         const y = top + plotHeight - barHeight;
         const group = svgEl("g", { class: "chart-col", tabindex: 0, role: "button", "data-bucket": index,
-            "aria-label": bucket.label + ": " + fmt(bucket.value) + " simulated events. Open details." });
+            "aria-label": bucket.label + ": " + fmt(bucket.value) + (state.mode === "live" ? " events" : " simulated events") + ". Open details." });
         group.appendChild(svgEl("rect", { class: "chart-hit", x: left + index * slot, y: top, width: slot, height: plotHeight }));
         group.appendChild(svgEl("rect", { class: "chart-bar " + barLevel(bucket.value / maxValue, bucket.isCurrent), x: x, y: y, width: barWidth, height: barHeight, rx: 2 }));
         const risk = riskShare(bucket);
@@ -304,7 +304,7 @@ function renderActivityStats(buckets, average) {
     let recent;
     if (chartRange === "24h") {
         const minute = new Date().getMinutes();
-        recent = statBlock("Past 60 minutes", fmt(last.value + prev.value * (1 - minute / 60)), "estimated, simulated");
+        recent = statBlock("Past 60 minutes", fmt(last.value + prev.value * (1 - minute / 60)), (state.mode === "live" ? "estimated from the last two hours" : "estimated, simulated"));
     } else {
         recent = statBlock("Today so far", fmt(buckets[buckets.length - 1].value), "live count added to simulated history");
     }
@@ -454,7 +454,9 @@ function openBucketDetail(index) {
         createEl("li", "", "Busiest " + (bucket.unit === "hour" ? "minute" : "hour") + ": " + (bucket.unit === "hour" ? hourLabel(bucket.hour).slice(0, 3) + pad2(detail.peakIndex) : hourLabel(detail.peakIndex)) + " with " + fmt(detail.series[detail.peakIndex]) + " events."),
         createEl("li", "", "Quietest " + (bucket.unit === "hour" ? "minute" : "hour") + ": " + (bucket.unit === "hour" ? hourLabel(bucket.hour).slice(0, 3) + pad2(quiet) : hourLabel(quiet)) + " with " + fmt(detail.series[quiet]) + " events."),
         createEl("li", "", fmt(detail.sev.Critical + detail.sev.High) + " events were Critical or High (" + (detail.total ? Math.round((detail.sev.Critical + detail.sev.High) / detail.total * 100) : 0) + "%)."),
-        createEl("li", "muted", "Simulated data. Past periods are generated from a fixed seed; live events are added to the current hour."));
+        createEl("li", "muted", state.mode === "live"
+            ? "Real data from your MIRSA server. Type, source and minute breakdowns use the latest " + (detail.sampled === undefined ? "" : detail.sampled + " ") + "events received in this period (up to 600 per day)."
+            : "Simulated data. Past periods are generated from a fixed seed; live events are added to the current hour."));
 
     root.append(kpis, sevSection, seriesSection, columns, notes);
 
@@ -470,7 +472,7 @@ function openBucketDetail(index) {
             detail.series.map((v, i) => [bucket.unit === "hour" ? "Minute" : "Hour", detail.seriesLabels(i), v]))) });
     actions.push({ label: "Close", primary: true, handler: closeModal });
 
-    openModal(bucket.label, (bucket.isCurrent ? "Current " : "") + (bucket.unit === "hour" ? "hour" : "day") + " - simulated activity detail", [], actions, { wide: true, node: root });
+    openModal(bucket.label, (bucket.isCurrent ? "Current " : "") + (bucket.unit === "hour" ? "hour" : "day") + (state.mode === "live" ? " - activity detail" : " - simulated activity detail"), [], actions, { wide: true, node: root });
 }
 
 // -----------------------------------------------------
@@ -479,10 +481,11 @@ function openBucketDetail(index) {
 function computeStatus() {
     const total = state.assets.length || 1;
     const weight = { Online: 1, Isolated: 1, Degraded: 0.5, Offline: 0 };
-    const assets = Math.round(sum(state.assets.map((a) => (weight[a.status] !== undefined ? weight[a.status] : 1))) / total * 100);
+    const noAssets = state.mode === "live" && state.assets.length === 0;   // nothing registered yet: do not punish the score
+    const assets = noAssets ? 100 : Math.round(sum(state.assets.map((a) => (weight[a.status] !== undefined ? weight[a.status] : 1))) / total * 100);
     const needAttention = state.assets.filter((a) => a.status === "Degraded" || a.status === "Offline").length;
 
-    const live = state.feedTimer !== null;
+    const live = state.feedTimer !== null || state.mode === "live";   // live mode: the server connection is the monitoring
     const detection = live ? 100 : 40;
 
     const open = unresolvedAlerts();
@@ -496,7 +499,7 @@ function computeStatus() {
     const response = Math.max(100 - crit * 15 - high * 5, 0);
 
     const parts = [
-        { key: "assets", label: "Assets", value: assets, note: needAttention ? needAttention + " asset" + (needAttention > 1 ? "s" : "") + " degraded or offline" : "All assets reachable" },
+        { key: "assets", label: "Assets", value: assets, note: noAssets ? "No assets registered yet" : needAttention ? needAttention + " asset" + (needAttention > 1 ? "s" : "") + " degraded or offline" : "All assets reachable" },
         { key: "detection", label: "Detection", value: detection, note: live ? "Live monitoring running" : "Live feed is paused" },
         { key: "threats", label: "Threats", value: threatsExact, note: open.length ? open.length + " unresolved alert" + (open.length > 1 ? "s" : "") : "No unresolved alerts" },
         { key: "response", label: "Response", value: response, note: crit + high ? crit + " critical and " + high + " high alerts need action" : "Nothing waiting for action" }
@@ -560,7 +563,7 @@ function openStatusBreakdown() {
         return [part.label, wrap];
     });
     rows.push(["How it is calculated", "Assets 30%, Detection 20%, Threats 30%, Response 20%. The overall figure only shows 100% when every area is exactly 100%."]);
-    rows.push(["Data", "Simulated. Nothing here reflects a real network."]);
+    rows.push(["Data", state.mode === "live" ? "Calculated from real alerts, assets and events on your MIRSA server." : "Simulated. Nothing here reflects a real network."]);
     openModal(words.head, "Overall system status", rows, [{ label: "Close", primary: true, handler: closeModal }]);
 }
 

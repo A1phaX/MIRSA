@@ -830,3 +830,6 @@ kbd { padding: 1px 6px; border: 1px solid var(--line-2); border-radius: 4px; bac
 /* faint scanlines over the whole interface */
 body::after { content: ""; position: fixed; inset: 0; z-index: 90; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.022) 0, rgba(255, 255, 255, 0.022) 1px, transparent 1px, transparent 3px); mix-blend-mode: overlay; }
 @media (prefers-reduced-motion: reduce) { .cyber-tag { animation: none; } }
+
+/* v1.12 live mode */
+.sim-banner.live { border-bottom-color: rgba(70, 230, 160, 0.45); color: #bff5dc; }

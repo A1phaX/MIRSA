@@ -125,7 +125,8 @@ const state = {
     nextIncidentId: 1,
     containment: { ips: [], hosts: [], accounts: [] },   // active simulated response controls
     sim: { running: false, events: [], alerts: [] },   // attack simulation progress
-    feedTimer: null
+    feedTimer: null,
+    mode: "demo"          // "demo" = simulated data, "live" = real data from the API (live.js)
 };
 
 // -----------------------------------------------------
@@ -353,6 +354,7 @@ function processEvent(event, options) {
 
 // Start the timer once. Calling this twice never creates a second timer.
 function startFeed() {
+    if (state.mode === "live") { renderFeedStatus(); return; }   // real data replaces the simulator
     if (state.feedTimer === null) {
         state.feedTimer = setInterval(generateSecurityEvent, CONFIG.eventIntervalMs);
     }
@@ -391,9 +393,10 @@ function renderStats() {
 }
 
 function renderFeedStatus() {
-    const running = state.feedTimer !== null;
+    const live = state.mode === "live" && typeof liveStatusText === "function";
+    const running = live || state.feedTimer !== null;
     document.querySelectorAll("#feed-status, [data-feed-badge]").forEach((badge) => {
-        badge.textContent = running ? "Live (simulated)" : "Paused";
+        badge.textContent = live ? liveStatusText() : running ? "Live (simulated)" : "Paused";
         badge.classList.toggle("paused", !running);
     });
 }
@@ -743,6 +746,7 @@ function renderAll() {
 
 // Manual refresh button: re-renders and updates asset "last seen" times.
 function refreshDashboard() {
+    if (state.mode === "live" && typeof liveRefresh === "function") { liveRefresh(); return; }
     document.body.classList.add("is-refreshing");
     const main = document.getElementById("main");
     if (main) main.classList.add("is-loading");
@@ -834,7 +838,7 @@ function openEventDetail(event) {
         ["Target", event.target],
         ["Timestamp", formatDateTime(event.time)],
         ["Event ID", "EVT-" + String(event.id).padStart(5, "0")],
-        ["Data origin", "Simulated by the frontend. Not a real detection."]
+        ["Data origin", state.mode === "live" ? "Received by the MIRSA server" : "Simulated by the frontend. Not a real detection."]
     ], [{ label: "Close", handler: closeModal }]);
 }
 
@@ -848,6 +852,7 @@ function openAlertDetail(alertId) {
     function setStatus(status) {
         alert.status = status;
         if (status !== "Resolved") alert.resolution = null;
+        if (typeof liveSyncAlert === "function") liveSyncAlert(alert);
         renderAll();
         openAlertDetail(alertId);   // reopen with the updated status
         showToast("Alert marked " + status.toLowerCase() + ".");
@@ -859,7 +864,7 @@ function openAlertDetail(alertId) {
     else actions.push({ label: "Reopen", handler: () => setStatus("Open") });
     actions.push({ label: alert.incidentId ? "View incident" : "Open incident case", handler: () => openIncidentForAlert(alert) });
 
-    openModal(alert.title, "Simulated alert", [
+    openModal(alert.title, state.mode === "live" ? "Alert from the MIRSA server" : "Simulated alert", [
         ["Severity", severityBadge(alert.severity)],
         ["Status", statusPill(alert.status)],
         ["Source IP", alert.source],
@@ -1681,6 +1686,7 @@ function resolveIncident(incident, outcome, notes) {
     incident.alerts.forEach((alert) => {
         alert.status = "Resolved";
         alert.resolution = resolution;
+        if (typeof liveSyncAlert === "function") liveSyncAlert(alert);
     });
     addTimeline(incident, "system", "Linked alerts marked resolved");
     renderAll();
@@ -1696,6 +1702,7 @@ function resolveAlertWithDialog(alert) {
     ], (outcome, notes) => {
         alert.status = "Resolved";
         alert.resolution = { outcome: outcome, notes: notes, time: new Date() };
+        if (typeof liveSyncAlert === "function") liveSyncAlert(alert);
         const incident = state.incidents.find((item) => item.id === alert.incidentId);
         if (incident) addTimeline(incident, "system", "Alert resolved: " + alert.title + " - " + outcome + (notes ? ". " + notes : ""));
         renderAll();
@@ -1717,7 +1724,10 @@ function setIncidentStatus(incident, status) {
     if (reopening) {
         incident.resolution = null;
         incident.alerts.forEach((alert) => {
-            if (alert.status === "Resolved") { alert.status = status; alert.resolution = null; }
+            if (alert.status === "Resolved") {
+                alert.status = status; alert.resolution = null;
+                if (typeof liveSyncAlert === "function") liveSyncAlert(alert);
+            }
         });
     }
     renderAll();
@@ -2079,6 +2089,7 @@ function setSimulationUi(running, message) {
 
 function runAttackSimulation() {
     if (state.sim.running) return;
+    if (state.mode === "live") { showToast("The attack simulation only runs in demo mode, so it cannot mix fake events into your real data."); return; }
     const steps = buildScenario();
     state.sim = { running: true, events: [], alerts: [] };
     showToast("Attack simulation started. All activity is simulated.");
@@ -2439,6 +2450,7 @@ function init() {
     else renderFeedStatus();
 
     if (typeof bindInsights === "function") bindInsights();   // status banner and chart interactions (insights.js)
+    if (typeof bindLive === "function") bindLive();           // real data for signed-in staff (live.js)
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
