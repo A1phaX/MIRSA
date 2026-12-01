@@ -20,6 +20,7 @@
             const data = await MIRSA.api("/auth/login", { method: "POST", body: { username, password, otp: MIRSA.$("#otp").value.trim() || undefined }, noRedirect: true });
             MIRSA.saveSession(data.access_token, data.user);
             document.body.classList.add("page-leaving");
+            try { localStorage.setItem("mirsa.mode", "real"); } catch (e) { /* ignore */ }
             setTimeout(() => { location.href = MIRSA.home(data.user); }, 180);
         } catch (e) {
             submit.disabled = false; submit.textContent = "Sign in";

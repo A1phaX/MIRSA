@@ -253,6 +253,29 @@ function liveBucketDetail(bucket) {
     };
 }
 
+// ----- demo / real switch -----
+function modePref() {
+    try { return localStorage.getItem("mirsa.mode"); } catch (e) { return null; }
+}
+
+function setupModeSwitch() {
+    const real = liveToken() && liveUser() && LIVE.staffRoles.indexOf(liveUser().role) !== -1 && modePref() !== "demo";
+    document.querySelectorAll(".mode-switch .seg-btn").forEach((button) => {
+        button.setAttribute("aria-pressed", String((button.dataset.mode === "real") === !!real));
+        button.addEventListener("click", () => {
+            const want = button.dataset.mode;
+            if (want === "real" && !(liveToken() && liveUser() && LIVE.staffRoles.indexOf(liveUser().role) !== -1)) {
+                location.href = "login.html";
+                return;
+            }
+            try { localStorage.setItem("mirsa.mode", want); } catch (e) { /* ignore */ }
+            location.reload();
+        });
+    });
+    const simBanner = document.querySelector(".sim-banner");
+    if (simBanner && real) simBanner.classList.add("live");
+}
+
 // ----- entering and leaving live mode -----
 function liveEnter(user) {
     state.mode = "live";
@@ -271,8 +294,13 @@ function liveEnter(user) {
     const banner = document.querySelector(".sim-banner");
     if (banner) {
         banner.classList.add("live");
-        banner.textContent = "Live mode: events, alerts and assets come from your MIRSA server. Network throughput, system health and notifications are still simulated.";
+        banner.textContent = "Real mode: events, alerts, assets, cases and rules come from your MIRSA server. Network throughput and system health charts are still simulated.";
     }
+    VIEWS.threats.subtitle = "Summary of event types seen in the last 24 hours.";
+    VIEWS.reports.subtitle = "Export the data held on your MIRSA server (last 24 hours).";
+    VIEWS.containment.subtitle = "Blocked addresses, isolated hosts and disabled accounts. Saved on the server.";
+    const casesHint = document.querySelector("#view-incidents .panel-header p");
+    if (casesHint && /Kept in this browser/.test(casesHint.textContent)) casesHint.textContent = "Open one from any alert. Saved on the server.";
     const subtitle = document.getElementById("activity-subtitle");
     if (subtitle) subtitle.textContent = RANGES["24h"].subtitle;
 
@@ -295,6 +323,8 @@ async function bindLive() {
     if (LIVE.started) return;
     LIVE.started = true;
     const user = liveUser();
+    setupModeSwitch();
+    if (modePref() === "demo") return;                 // the person chose the simulated demo
     if (!liveToken() || !user || LIVE.staffRoles.indexOf(user.role) === -1) return;   // not signed in: stay in demo mode
     LIVE.scopeCompany = user.company_id ? user.company_id : null;
     stopFeed();   // pause the simulated feed while the first real data loads

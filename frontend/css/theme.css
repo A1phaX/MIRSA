@@ -153,3 +153,25 @@
 .contact-form input, .contact-form textarea { padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line, rgba(255,255,255,.14)); background: var(--bg-2, rgba(0,0,0,.25)); color: inherit; font: inherit; }
 .contact-form .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .form-msg.ok { color: var(--ok, #4ad7a0); } .form-msg.err { color: var(--crit, #ff5d7a); }
+
+/* ---------- light-mode button and detail fixes (v1.13) ---------- */
+:root[data-theme="light"] .btn, :root[data-theme="light"] button.small, :root[data-theme="light"] .toolbar button, :root[data-theme="light"] .dialog-actions button { border-color: rgba(76, 54, 170, 0.38); color: #2A2358; }
+:root[data-theme="light"] .btn:hover, :root[data-theme="light"] .toolbar button:hover { border-color: #5B4BD8; background: #F4F1FF; }
+:root[data-theme="light"] .btn.primary, :root[data-theme="light"] .dialog-actions .primary, :root[data-theme="light"] button.primary { color: #fff; border-color: transparent; }
+:root[data-theme="light"] .btn.sim { color: #4F46E5; border-color: #6D5CF0; background: #fff; }
+:root[data-theme="light"] .btn.danger, :root[data-theme="light"] button.danger { color: #B4233C; border-color: rgba(180, 35, 60, 0.5); background: #fff; }
+:root[data-theme="light"] .btn:disabled, :root[data-theme="light"] button:disabled { opacity: 0.55; }
+:root[data-theme="light"] .seg-btn { color: #3B3470; border-color: rgba(76, 54, 170, 0.3); }
+:root[data-theme="light"] .hero h1 em, :root[data-theme="light"] .grad { background-image: linear-gradient(90deg, #4F46E5, #0E7CC4); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: #4F46E5; }
+:root[data-theme="light"] .guide-p.muted { opacity: 1; color: var(--text-2); }
+.guide-steps { list-style: decimal; }
+.guide-steps li { padding-inline-start: 4px; }
+.sb-ring strong { font-size: 13px; letter-spacing: -0.03em; }
+@media (max-width: 860px) { .sb-ring { width: 60px; height: 60px; } }
+.btn, .toolbar button, .dialog-actions button { min-height: 34px; white-space: nowrap; }
+.dialog-actions { flex-wrap: wrap; }
+.mode-switch { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--panel-raised); }
+.mode-switch .seg-btn { min-width: 52px; }
+:root[data-theme="light"] .mode-switch { background: #fff; border-color: rgba(76, 54, 170, 0.3); }
+:root[data-theme="light"] .seg-btn[aria-pressed="true"] { color: #fff; background: linear-gradient(135deg, #6D5CF0, #4F46E5); }
+.note { color: var(--muted); margin: 0 0 14px; }

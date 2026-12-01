@@ -24,6 +24,7 @@ const api = async (path, token, opts = {}) => (await fetch(BASE + "/api/v1" + pa
   const errors = [];
   const newPage = async (viewport) => {
     const ctx = await browser.newContext({ viewport: viewport || { width: 1400, height: 900 } });
+    if (process.env.THEME) await ctx.addInitScript((t) => { try { localStorage.setItem("mirsa.theme", t); } catch (e) {} }, process.env.THEME);
     const page = await ctx.newPage();
     page.on("pageerror", (e) => { if (!/ViewTransition/.test(e.message)) errors.push("pageerror " + e.message); });
     page.on("console", (m) => { if (m.type() === "error" && !/favicon|fonts\.g|status of 401|status of 404/.test(m.text())) errors.push("console " + m.text()); });
@@ -35,7 +36,7 @@ const api = async (path, token, opts = {}) => (await fetch(BASE + "/api/v1" + pa
   {
     const { ctx, page } = await newPage();
     await page.goto(BASE + "/index.html"); await page.waitForTimeout(800);
-    ok(await page.evaluate(() => document.documentElement.dataset.theme) === "dark", "landing starts in dark mode");
+    if (!process.env.THEME) ok(await page.evaluate(() => document.documentElement.dataset.theme) === "dark", "landing starts in dark mode");
     await page.screenshot({ path: OUT + "/landing-dark-en.png" });
     await page.evaluate(() => UI.setTheme("light")); await page.waitForTimeout(300);
     ok(await page.evaluate(() => document.documentElement.dataset.theme) === "light", "can switch to light mode");
@@ -165,6 +166,32 @@ const api = async (path, token, opts = {}) => (await fetch(BASE + "/api/v1" + pa
     ok(/Acme Ltd/.test(await page.textContent("body")) && /not a certificate/i.test(await page.textContent("body")), "public report page renders without sign-in and says it is not a certification");
     await page.screenshot({ path: OUT + "/report.png", fullPage: true });
     await ctx.close();
+  }
+
+
+  // ---------- demo / real switch and attack drills ----------
+  {
+    const { ctx, page } = await newPage();
+    await page.goto(BASE + "/login.html"); await signIn(page, admin); await page.goto(BASE + "/app.html"); await page.waitForTimeout(2500);
+    ok(await page.getAttribute("#mode-real", "aria-pressed") === "true", "signed-in staff start in Real mode");
+    ok(/Real mode/.test(await page.textContent(".sim-banner")), "Real mode banner says data comes from the server");
+    await page.goto(BASE + "/app.html#drills"); await page.waitForTimeout(1500);
+    ok(/No drill yet|Detection score/.test(await page.textContent("#view-drills")), "Attack drills page renders in Real mode");
+    await page.screenshot({ path: OUT + "/drills-real.png" });
+    await page.click("#mode-demo"); await page.waitForTimeout(2500);
+    ok(await page.getAttribute("#mode-demo", "aria-pressed") === "true", "Demo button switches to Demo mode");
+    ok(/Demo mode/.test(await page.textContent(".sim-banner")), "Demo banner says data is simulated");
+    await page.goto(BASE + "/app.html#drills"); await page.waitForTimeout(1500);
+    ok(/Sample data/.test(await page.textContent("#view-drills")), "Demo mode shows a labelled sample scorecard");
+    await page.screenshot({ path: OUT + "/drills-demo.png" });
+    await page.click("#mode-real"); await page.waitForTimeout(2500);
+    ok(await page.getAttribute("#mode-real", "aria-pressed") === "true", "Real button switches back to Real mode");
+    await ctx.close();
+    const anon = await newPage();
+    await anon.page.goto(BASE + "/app.html"); await anon.page.waitForTimeout(1500);
+    await anon.page.click("#mode-real"); await anon.page.waitForTimeout(1200);
+    ok(/login\.html/.test(anon.page.url()), "Real without a sign-in sends you to the sign-in page");
+    await anon.ctx.close();
   }
 
   await browser.close();

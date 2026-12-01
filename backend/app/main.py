@@ -20,10 +20,10 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from . import config, security
 from .db import init_db, now, session
 from .hub import hub
-from .routers import auth, companies, ingest, monitor, ops, response
+from .routers import auth, companies, drills, ingest, monitor, ops, response
 from .seed import seed_accounts
 
-VERSION = "1.12.0"
+VERSION = "1.13.0"
 
 
 def create_first_admin():
@@ -107,7 +107,7 @@ class SecurityHeaders(BaseHTTPMiddleware):
 
 app.add_middleware(SecurityHeaders)
 
-for module in (auth, ingest, monitor, response, companies, ops):
+for module in (auth, ingest, monitor, response, companies, ops, drills):
     app.include_router(module.router)
 
 

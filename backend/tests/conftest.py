@@ -29,7 +29,7 @@ def clean_state(client):
     """Each test starts with empty data (users and built-in rules are kept)."""
     from app.db import session
     with session() as conn:
-        for table in ("alert_events", "timeline", "playbook_steps", "containment", "alerts", "incidents", "events", "assets", "audit_log", "channels", "report_links", "leads", "enforcement", "settings"):
+        for table in ("alert_events", "timeline", "playbook_steps", "containment", "alerts", "incidents", "events", "assets", "audit_log", "channels", "report_links", "leads", "enforcement", "settings", "drills"):
             conn.execute("DELETE FROM " + table)
         conn.execute("UPDATE rules SET triggered = 0, enabled = 1")
         conn.execute("DELETE FROM rules WHERE builtin = 0")

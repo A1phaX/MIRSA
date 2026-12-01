@@ -35,7 +35,7 @@ LANGS = Literal["en", "ar", "es", "fr"]
 # =====================================================================
 @router.get("/site", tags=["public"])
 def site():
-    return {"contact_email": config.CONTACT_EMAIL, "version": "1.12", "commit": config.COMMIT}
+    return {"contact_email": config.CONTACT_EMAIL, "version": "1.13", "commit": config.COMMIT}
 
 
 @router.get("/guidance", tags=["public"])
@@ -425,9 +425,12 @@ def install_command(request: Request, user: dict = Depends(security.require("adm
 # =====================================================================
 @router.get("/ingest/enforcement", tags=["ingest"])
 def enforcement_wanted(agent: dict = Depends(security.agent_from_key), conn: Conn = Depends(get_db, scope="function")):
-    """The list of active containment controls this agent should carry out. Only the platform's own agents (company 0) get any."""
+    """The list of active containment controls this agent should carry out. The platform's own agents (company 0) get all of them.
+    A client company's agent only gets block-ip for addresses that actually acted against that company, so nothing leaks between clients."""
     if agent["company_id"] != 0:
-        return {"items": []}
+        return {"items": rows(conn.execute(
+            "SELECT c.type, c.key FROM containment c WHERE c.type = 'block-ip' AND c.key IN (SELECT source FROM events WHERE company_id = ?) ORDER BY c.id",
+            (agent["company_id"],)))}
     return {"items": rows(conn.execute("SELECT type, key FROM containment ORDER BY id"))}
 
 
@@ -501,7 +504,7 @@ def deploy_status(user: dict = owner, conn: Conn = Depends(get_db, scope="functi
     backups = []
     if os.path.isdir(config.BACKUP_DIR):
         backups = sorted(f for f in os.listdir(config.BACKUP_DIR) if f.startswith("mirsa-"))[-3:]
-    return {"version": "1.12", "commit": config.COMMIT, "started": config.STARTED, "database": os.path.basename(DB_PATH),
+    return {"version": "1.13", "commit": config.COMMIT, "started": config.STARTED, "database": os.path.basename(DB_PATH),
             "persistent_storage": config.PERSISTENT_DB, "latest_backups": backups,
             "email_configured": bool(config.SMTP_HOST), "contact_email": config.CONTACT_EMAIL,
             "warnings": ([] if config.PERSISTENT_DB else ["The database is on temporary storage. On a free Render service it is erased whenever the service restarts. Attach a disk (MIRSA_DB=/var/data/mirsa.db) or download backups."])

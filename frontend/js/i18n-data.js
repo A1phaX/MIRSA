@@ -2378,8 +2378,8 @@ window.MIRSA_I18N_ROWS = [
 ],
 [
 "Demo",
-"عرض تجريبي",
-"Demostración",
+"تجريبي",
+"Demo",
 "Démo"
 ],
 [
@@ -3644,8 +3644,8 @@ window.MIRSA_I18N_ROWS = [
 ],
 [
 "What happened",
-"ماذا حدث",
-"Qué ocurrió",
+"ما الذي حدث",
+"Qué pasó",
 "Ce qui s'est passé"
 ],
 [
@@ -3676,13 +3676,13 @@ window.MIRSA_I18N_ROWS = [
 "Events seen",
 "الأحداث المرصودة",
 "Eventos vistos",
-"Événements observés"
+"Événements vus"
 ],
 [
 "Alerts raised",
 "التنبيهات الصادرة",
 "Alertas generadas",
-"Alertes déclenchées"
+"Alertes levées"
 ],
 [
 "Alerts resolved",
@@ -5192,7 +5192,7 @@ window.MIRSA_I18N_ROWS = [
 ],
 [
 "Possible brute force",
-"احتمال تخمين كلمات المرور",
+"احتمال هجوم تخمين",
 "Posible fuerza bruta",
 "Force brute possible"
 ],
@@ -5399,6 +5399,348 @@ window.MIRSA_I18N_ROWS = [
 "تصيّد",
 "Phishing",
 "Hameçonnage"
+],
+[
+"Real",
+"حقيقي",
+"Real",
+"Réel"
+],
+[
+"Data mode",
+"وضع البيانات",
+"Modo de datos",
+"Mode de données"
+],
+[
+"Demo mode: all security events and monitoring data here are simulated sample data. Switch to Real to see data from your MIRSA server.",
+"الوضع التجريبي: كل أحداث الأمان وبيانات المراقبة هنا بيانات نموذجية محاكاة. انتقل إلى الوضع الحقيقي لرؤية بيانات خادم MIRSA الخاص بك.",
+"Modo demo: todos los eventos de seguridad y datos de monitoreo aquí son datos de muestra simulados. Cambie a Real para ver los datos de su servidor MIRSA.",
+"Mode démo : tous les événements de sécurité et données de surveillance ici sont des données d'exemple simulées. Passez en Réel pour voir les données de votre serveur MIRSA."
+],
+[
+"Real mode: events, alerts, assets, cases and rules come from your MIRSA server. Network throughput and system health charts are still simulated.",
+"الوضع الحقيقي: الأحداث والتنبيهات والأصول والحالات والقواعد تأتي من خادم MIRSA الخاص بك. مخططات سرعة الشبكة وصحة النظام ما تزال محاكاة.",
+"Modo real: los eventos, alertas, activos, casos y reglas vienen de su servidor MIRSA. Los gráficos de tráfico de red y salud del sistema siguen siendo simulados.",
+"Mode réel : les événements, alertes, actifs, dossiers et règles viennent de votre serveur MIRSA. Les graphiques de débit réseau et de santé du système restent simulés."
+],
+[
+"Attack drills",
+"تمارين الهجوم",
+"Simulacros de ataque",
+"Exercices d'attaque"
+],
+[
+"A controlled lab attack against a fake company, scored against what MIRSA caught.",
+"هجوم تجريبي مضبوط على شركة وهمية، يُقيَّم بما اكتشفته MIRSA.",
+"Un ataque controlado de laboratorio contra una empresa ficticia, puntuado según lo que MIRSA detectó.",
+"Une attaque de laboratoire contrôlée contre une entreprise fictive, notée selon ce que MIRSA a détecté."
+],
+[
+"Attacks launched",
+"الهجمات المنفذة",
+"Ataques lanzados",
+"Attaques lancées"
+],
+[
+"Sample data",
+"بيانات نموذجية",
+"Datos de muestra",
+"Données d'exemple"
+],
+[
+"Caught with an alert",
+"تم رصدها بتنبيه",
+"Detectados con alerta",
+"Détectées avec une alerte"
+],
+[
+"MIRSA raised an alert",
+"أصدرت MIRSA تنبيهًا",
+"MIRSA generó una alerta",
+"MIRSA a levé une alerte"
+],
+[
+"Seen, no alert",
+"شوهدت دون تنبيه",
+"Vistos, sin alerta",
+"Vus, sans alerte"
+],
+[
+"Logged but under the thresholds",
+"سُجّلت لكن دون الحدود",
+"Registrados pero bajo los umbrales",
+"Enregistrés mais sous les seuils"
+],
+[
+"Detection score",
+"درجة الاكتشاف",
+"Puntuación de detección",
+"Score de détection"
+],
+[
+"Nothing missed",
+"لم يفُت شيء",
+"Nada se escapó",
+"Rien de manqué"
+],
+[
+"Sample scorecard. Run a real drill in Real mode.",
+"بطاقة نتائج نموذجية. شغّل تمرينًا حقيقيًا في الوضع الحقيقي.",
+"Tarjeta de resultados de muestra. Ejecute un simulacro real en modo Real.",
+"Tableau de résultats d'exemple. Lancez un vrai exercice en mode Réel."
+],
+[
+"Attack",
+"الهجوم",
+"Ataque",
+"Attaque"
+],
+[
+"Result",
+"النتيجة",
+"Resultado",
+"Résultat"
+],
+[
+"Requests",
+"الطلبات",
+"Solicitudes",
+"Requêtes"
+],
+[
+"Seconds to first signal",
+"ثوانٍ حتى أول إشارة",
+"Segundos hasta la primera señal",
+"Secondes avant le premier signal"
+],
+[
+"Attacker blocked after",
+"حُظر المهاجم بعدها",
+"Atacante bloqueado después",
+"Attaquant bloqué ensuite"
+],
+[
+"Caught",
+"تم رصده",
+"Detectado",
+"Détecté"
+],
+[
+"Missed",
+"فات",
+"No detectado",
+"Manqué"
+],
+[
+"none",
+"لا شيء",
+"ninguna",
+"aucune"
+],
+[
+"Yes",
+"نعم",
+"Sí",
+"Oui"
+],
+[
+"No",
+"لا",
+"No",
+"Non"
+],
+[
+"No attacks in this drill.",
+"لا هجمات في هذا التمرين.",
+"No hay ataques en este simulacro.",
+"Aucune attaque dans cet exercice."
+],
+[
+"Download report",
+"تنزيل التقرير",
+"Descargar informe",
+"Télécharger le rapport"
+],
+[
+"Could not download the report.",
+"تعذّر تنزيل التقرير.",
+"No se pudo descargar el informe.",
+"Impossible de télécharger le rapport."
+],
+[
+"Demo mode shows a sample scorecard. In Real mode this page lists drills you ran against the Acme Lab site.",
+"يعرض الوضع التجريبي بطاقة نتائج نموذجية. في الوضع الحقيقي تعرض هذه الصفحة التمارين التي نفذتها ضد موقع Acme Lab.",
+"El modo demo muestra una tarjeta de muestra. En modo Real esta página lista los simulacros que ejecutó contra el sitio Acme Lab.",
+"Le mode démo affiche un tableau d'exemple. En mode Réel, cette page liste les exercices lancés contre le site Acme Lab."
+],
+[
+"No drill yet",
+"لا يوجد تمرين بعد",
+"Aún no hay simulacros",
+"Aucun exercice pour l'instant"
+],
+[
+"A drill is a safe, scripted attack on the Acme Lab fake company, then a score of what MIRSA caught.",
+"التمرين هجوم آمن مبرمج على شركة Acme Lab الوهمية، ثم درجة لما اكتشفته MIRSA.",
+"Un simulacro es un ataque seguro y guionizado contra la empresa ficticia Acme Lab, y una puntuación de lo que MIRSA detectó.",
+"Un exercice est une attaque sécurisée et scénarisée contre l'entreprise fictive Acme Lab, puis un score de ce que MIRSA a détecté."
+],
+[
+"Start the Acme Lab site: cd lab/acme and run uvicorn app:app --port 9100.",
+"شغّل موقع Acme Lab: انتقل إلى lab/acme ونفّذ uvicorn app:app --port 9100.",
+"Inicie el sitio Acme Lab: entre en lab/acme y ejecute uvicorn app:app --port 9100.",
+"Démarrez le site Acme Lab : allez dans lab/acme et lancez uvicorn app:app --port 9100."
+],
+[
+"Create Acme Lab as a client and get its agent key: python lab/lab.py setup --url YOUR_MIRSA_URL.",
+"أنشئ Acme Lab كعميل واحصل على مفتاح وكيله: python lab/lab.py setup --url YOUR_MIRSA_URL.",
+"Cree Acme Lab como cliente y obtenga su clave de agente: python lab/lab.py setup --url YOUR_MIRSA_URL.",
+"Créez Acme Lab comme client et obtenez sa clé d'agent : python lab/lab.py setup --url YOUR_MIRSA_URL."
+],
+[
+"Start the agent on the Acme Lab logs with --app-only --block-file so approved blocks really stop the attacker.",
+"شغّل الوكيل على سجلات Acme Lab مع --app-only --block-file كي توقف عمليات الحظر الموافق عليها المهاجم فعلًا.",
+"Inicie el agente sobre los registros de Acme Lab con --app-only --block-file para que los bloqueos aprobados detengan de verdad al atacante.",
+"Lancez l'agent sur les journaux d'Acme Lab avec --app-only --block-file pour que les blocages approuvés arrêtent vraiment l'attaquant."
+],
+[
+"Run the drill: python lab/lab.py drill --url YOUR_MIRSA_URL. Come back here for the scorecard.",
+"نفّذ التمرين: python lab/lab.py drill --url YOUR_MIRSA_URL. ثم عد إلى هنا لبطاقة النتائج.",
+"Ejecute el simulacro: python lab/lab.py drill --url YOUR_MIRSA_URL. Vuelva aquí para ver los resultados.",
+"Lancez l'exercice : python lab/lab.py drill --url YOUR_MIRSA_URL. Revenez ici pour le tableau de résultats."
+],
+[
+"Earlier drills",
+"التمارين السابقة",
+"Simulacros anteriores",
+"Exercices précédents"
+],
+[
+"Your score over time.",
+"درجتك عبر الزمن.",
+"Su puntuación a lo largo del tiempo.",
+"Votre score au fil du temps."
+],
+[
+"Run",
+"التشغيل",
+"Ejecución",
+"Exécution"
+],
+[
+"Launched",
+"المنفّذة",
+"Lanzados",
+"Lancées"
+],
+[
+"Seen only",
+"شوهدت فقط",
+"Solo vistos",
+"Vus seulement"
+],
+[
+"Score",
+"الدرجة",
+"Puntuación",
+"Score"
+],
+[
+"Password guessing",
+"تخمين كلمات المرور",
+"Adivinación de contraseñas",
+"Devinette de mots de passe"
+],
+[
+"Web probing and injection strings",
+"فحص الويب وسلاسل الحقن",
+"Sondeo web y cadenas de inyección",
+"Sondage web et chaînes d'injection"
+],
+[
+"Stolen account and privilege change",
+"حساب مسروق وتغيير الصلاحيات",
+"Cuenta robada y cambio de privilegios",
+"Compte volé et changement de privilèges"
+],
+[
+"Slow scan under the thresholds",
+"فحص بطيء دون الحدود",
+"Escaneo lento bajo los umbrales",
+"Scan lent sous les seuils"
+],
+[
+"Web attack in progress",
+"هجوم ويب جارٍ",
+"Ataque web en curso",
+"Attaque web en cours"
+],
+[
+"Probing for hidden pages",
+"بحث عن صفحات مخفية",
+"Búsqueda de páginas ocultas",
+"Recherche de pages cachées"
+],
+[
+"Scanner tool detected",
+"رصد أداة فحص",
+"Herramienta de escaneo detectada",
+"Outil de scan détecté"
+],
+[
+"Possible account takeover",
+"احتمال استيلاء على حساب",
+"Posible robo de cuenta",
+"Prise de contrôle de compte possible"
+],
+[
+"Web Attack Attempt",
+"محاولة هجوم على الويب",
+"Intento de ataque web",
+"Tentative d'attaque web"
+],
+[
+"Web Scan Detected",
+"رصد فحص للويب",
+"Escaneo web detectado",
+"Scan web détecté"
+],
+[
+"Web Probing",
+"استكشاف الويب",
+"Sondeo web",
+"Sondage web"
+],
+[
+"Privilege Escalation",
+"تصعيد الصلاحيات",
+"Escalada de privilegios",
+"Élévation de privilèges"
+],
+[
+"Summary of event types seen in the last 24 hours.",
+"ملخص أنواع الأحداث المرصودة خلال آخر 24 ساعة.",
+"Resumen de los tipos de eventos vistos en las últimas 24 horas.",
+"Résumé des types d'événements vus ces 24 dernières heures."
+],
+[
+"Export the data held on your MIRSA server (last 24 hours).",
+"صدّر البيانات المحفوظة على خادم MIRSA (آخر 24 ساعة).",
+"Exporte los datos de su servidor MIRSA (últimas 24 horas).",
+"Exportez les données de votre serveur MIRSA (24 dernières heures)."
+],
+[
+"Blocked addresses, isolated hosts and disabled accounts. Saved on the server.",
+"العناوين المحظورة والأجهزة المعزولة والحسابات المعطّلة. محفوظة على الخادم.",
+"Direcciones bloqueadas, equipos aislados y cuentas desactivadas. Guardado en el servidor.",
+"Adresses bloquées, hôtes isolés et comptes désactivés. Enregistré sur le serveur."
+],
+[
+"Open one from any alert. Saved on the server.",
+"افتح حالة من أي تنبيه. تُحفظ على الخادم.",
+"Abra uno desde cualquier alerta. Se guarda en el servidor.",
+"Ouvrez-en un depuis n'importe quelle alerte. Enregistré sur le serveur."
 ]
 ];
 window.MIRSA_I18N_PATTERNS = [
@@ -5773,5 +6115,35 @@ window.MIRSA_I18N_PATTERNS = [
 "مسح $1° | وُجد $2 من $3",
 "ESCANEANDO $1° | ENCONTRADOS $2 DE $3",
 "BALAYAGE $1° | $2 TROUVÉS SUR $3"
+],
+[
+"^Run (.+)$",
+"التشغيل $1",
+"Ejecución $1",
+"Exécution $1"
+],
+[
+"^(\\d+) missed$",
+"فات $1",
+"$1 sin detectar",
+"$1 manqué(s)"
+],
+[
+"^Target: (.+) \\(a lab site with fake data\\)\\.$",
+"الهدف: $1 (موقع مختبر ببيانات وهمية).",
+"Objetivo: $1 (sitio de laboratorio con datos ficticios).",
+"Cible : $1 (site de laboratoire avec de fausses données)."
+],
+[
+"^Could not load drills: (.+)$",
+"تعذّر تحميل التمارين: $1",
+"No se pudieron cargar los simulacros: $1",
+"Impossible de charger les exercices : $1"
+],
+[
+"^Applied: (.+)$",
+"تم التطبيق: $1",
+"Aplicado: $1",
+"Appliqué : $1"
 ]
 ];

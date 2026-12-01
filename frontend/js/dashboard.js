@@ -41,7 +41,8 @@ const VIEWS = {
     rules: { title: "Detection Rules", subtitle: "Rules that turn simulated events into alerts." },
     incidents: { title: "Incidents", subtitle: "Investigate cases, respond and resolve them." },
     containment: { title: "Containment", subtitle: "Blocked addresses, isolated hosts and disabled accounts (simulated)." },
-    intelligence: { title: "Threat intelligence", subtitle: "Who is acting on your systems, built from your own events." }
+    intelligence: { title: "Threat intelligence", subtitle: "Who is acting on your systems, built from your own events." },
+    drills: { title: "Attack drills", subtitle: "A controlled lab attack against a fake company, scored against what MIRSA caught." }
 };
 
 // -----------------------------------------------------
@@ -1026,6 +1027,7 @@ function applyNavigation() {
     if (viewKey === "reports") renderReports();
     if (viewKey === "vulnerabilities" && typeof renderExposure === "function") renderExposure();
     if (viewKey === "intelligence" && typeof renderIntel === "function") renderIntel();
+    if (viewKey === "drills" && typeof renderDrills === "function") renderDrills();
 
     setSidebar(false);
     setNotificationPanel(false);
@@ -1546,7 +1548,7 @@ function completePlaybookStep(incident, step) {
     renderAll();
     renderContainment();
     renderIncidentDetail(true);
-    showToast("Applied (simulated): " + stepLabel(step));
+    showToast((state.mode === "live" ? "Applied: " : "Applied (simulated): ") + stepLabel(step));
 }
 
 // Every containment step needs an explicit approval first
@@ -2021,7 +2023,7 @@ function handleBlockIpSubmit(submitEvent) {
     applyControl("block-ip", value, null);
     input.value = "";
     renderContainment();
-    showToast("Blocked (simulated): " + value);
+    showToast((state.mode === "live" ? "Blocked: " : "Blocked (simulated): ") + value);
 }
 
 // -----------------------------------------------------

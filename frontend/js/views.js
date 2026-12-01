@@ -117,3 +117,82 @@ function renderIntel() {
     }
     host.appendChild(createEl("p", "note", "This is intelligence from your own systems. MIRSA does not yet match addresses against outside threat feeds, so an address that has not touched you will not appear here."));
 }
+
+// ---------------------------------------------------------------------------
+// Attack drills: a lab attacker hits a fake company; this page scores what MIRSA caught.
+// Demo mode shows a labelled sample. Real mode reads /api/v1/drills.
+// ---------------------------------------------------------------------------
+const DRILL_SAMPLE = {
+    id: 0, run_at: "Sample", target: "Acme Lab (sample data)", launched: 4, caught: 3, seen_only: 1, missed: 0, score: 75,
+    scenarios: [
+        { label: "Password guessing", status: "caught", requests: 8, events_seen: 8, alerts: ["Possible brute force"], seconds_to_first_signal: 9, attacker_was_blocked: true },
+        { label: "Web probing and injection strings", status: "caught", requests: 10, events_seen: 10, alerts: ["Web attack in progress", "Probing for hidden pages"], seconds_to_first_signal: 7, attacker_was_blocked: true },
+        { label: "Stolen account and privilege change", status: "caught", requests: 5, events_seen: 5, alerts: ["Possible account takeover"], seconds_to_first_signal: 4, attacker_was_blocked: false },
+        { label: "Slow scan under the thresholds", status: "seen", requests: 5, events_seen: 1, alerts: [], seconds_to_first_signal: 6, attacker_was_blocked: false }
+    ]
+};
+
+function drillStatusLabel(status) {
+    return status === "caught" ? "Caught" : status === "seen" ? "Seen, no alert" : "Missed";
+}
+
+async function downloadDrillText(id) {
+    const response = await fetch(LIVE.api + "/api/v1/drills/" + id + "/report.txt", { headers: { Authorization: "Bearer " + liveToken() } });
+    if (!response.ok) { showToast("Could not download the report."); return; }
+    const url = URL.createObjectURL(new Blob([await response.text()], { type: "text/plain" }));
+    const link = document.createElement("a");
+    link.href = url; link.download = "mirsa-attack-drill-" + id + ".txt"; document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function drawDrill(host, drill, isSample) {
+    const tiles = createEl("div", "stat-grid");
+    tiles.append(vwTile("Attacks launched", drill.launched, isSample ? "Sample data" : "Run " + drill.run_at.slice(0, 16).replace("T", " ")),
+        vwTile("Caught with an alert", drill.caught, "MIRSA raised an alert"),
+        vwTile("Seen, no alert", drill.seen_only, "Logged but under the thresholds"),
+        vwTile("Detection score", drill.score + "%", drill.missed ? drill.missed + " missed" : "Nothing missed"));
+    host.appendChild(tiles);
+    const panel = vwPanel("What happened", isSample ? "Sample scorecard. Run a real drill in Real mode." : "Target: " + drill.target + " (a lab site with fake data).");
+    panel.appendChild(vwTable(["Attack", "Result", "Requests", "Events seen", "Seconds to first signal", "Alerts raised", "Attacker blocked after"],
+        drill.scenarios.map((s) => [s.label, drillStatusLabel(s.status), s.requests, s.events_seen, s.seconds_to_first_signal === null ? "-" : s.seconds_to_first_signal, s.alerts.join(", ") || "none", s.attacker_was_blocked ? "Yes" : "No"]),
+        "No attacks in this drill."));
+    if (!isSample) {
+        const button = createEl("button", "btn", "Download report"); button.type = "button";
+        button.addEventListener("click", () => downloadDrillText(drill.id));
+        panel.appendChild(button);
+    }
+    host.appendChild(panel);
+}
+
+async function renderDrills() {
+    const host = document.getElementById("view-drills");
+    if (!host) return;
+    host.replaceChildren();
+    if (state.mode !== "live") {
+        host.appendChild(createEl("p", "note", "Demo mode shows a sample scorecard. In Real mode this page lists drills you ran against the Acme Lab site."));
+        drawDrill(host, DRILL_SAMPLE, true);
+        return;
+    }
+    let items = [];
+    try { items = (await liveFetch("/drills")).items; } catch (error) { host.appendChild(createEl("p", "note", "Could not load drills: " + error.message)); return; }
+    if (!items.length) {
+        const panel = vwPanel("No drill yet", "A drill is a safe, scripted attack on the Acme Lab fake company, then a score of what MIRSA caught.");
+        const steps = createEl("ol", "guide-steps");
+        ["Start the Acme Lab site: cd lab/acme and run uvicorn app:app --port 9100.",
+         "Create Acme Lab as a client and get its agent key: python lab/lab.py setup --url YOUR_MIRSA_URL.",
+         "Start the agent on the Acme Lab logs with --app-only --block-file so approved blocks really stop the attacker.",
+         "Run the drill: python lab/lab.py drill --url YOUR_MIRSA_URL. Come back here for the scorecard."].forEach((t) => steps.appendChild(createEl("li", "", t)));
+        panel.appendChild(steps);
+        host.appendChild(panel);
+        return;
+    }
+    drawDrill(host, items[0], false);
+    if (items.length > 1) {
+        const panel = vwPanel("Earlier drills", "Your score over time.");
+        panel.appendChild(vwTable(["Run", "Launched", "Caught", "Seen only", "Missed", "Score"], items.slice(1).map((d) => [d.run_at.slice(0, 16).replace("T", " "), d.launched, d.caught, d.seen_only, d.missed, d.score + "%"])));
+        host.appendChild(panel);
+    }
+}
+
+// dashboard.js builds the first page before this file has loaded, so a direct link to one of these pages needs one more pass.
+if (["vulnerabilities", "intelligence", "drills"].includes(location.hash.slice(1)) && typeof applyNavigation === "function") applyNavigation();

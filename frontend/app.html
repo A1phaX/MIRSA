@@ -65,6 +65,7 @@
             <a href="#incidents" class="nav-item" data-view="incidents">Incidents</a>
             <a href="#containment" class="nav-item" data-view="containment">Containment</a>
             <a href="#intelligence" class="nav-item" data-view="intelligence">Threat intelligence</a>
+            <a href="#drills" class="nav-item" data-view="drills">Attack drills</a>
 
             <p class="nav-group">Management</p>
             <a href="#reports" class="nav-item" data-view="reports">Reports</a>
@@ -76,7 +77,7 @@
 
         <div class="sidebar-footer">
             <p>MIRSA Security Platform</p>
-            <p>Frontend Prototype v1.8</p>
+            <p id="build-label">MIRSA v1.13</p>
             <a class="back-link" href="index.html">&larr; Back to website</a>
         </div>
     </aside>
@@ -106,6 +107,10 @@
             </div>
 
             <div class="topbar-actions">
+                <div class="mode-switch" role="group" aria-label="Data mode">
+                    <button type="button" class="seg-btn" id="mode-demo" data-mode="demo" aria-pressed="true">Demo</button>
+                    <button type="button" class="seg-btn" id="mode-real" data-mode="real" aria-pressed="false">Real</button>
+                </div>
                 <time class="clock" id="current-time"></time>
 
                 <div class="notif-wrap">
@@ -157,7 +162,7 @@
         </section>
 
         <div class="sim-banner" role="note">
-            Prototype environment. All security events and monitoring data are simulated and not connected to real infrastructure.
+            Demo mode: all security events and monitoring data here are simulated sample data. Switch to Real to see data from your MIRSA server.
         </div>
 
         <div class="ticker" role="status" aria-label="Latest simulated events">
@@ -706,6 +711,7 @@
 
             <section class="view" id="view-vulnerabilities" aria-label="Exposure and hygiene" hidden></section>
             <section class="view" id="view-intelligence" aria-label="Threat intelligence" hidden></section>
+            <section class="view" id="view-drills" aria-label="Attack drills" hidden></section>
 
             <!-- ============ 9. PLACEHOLDER ============ -->
             <section class="view" id="view-placeholder" aria-label="Future module" hidden>

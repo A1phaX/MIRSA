@@ -9,3 +9,6 @@ __pycache__/
 .DS_Store
 # local backups made during development
 frontend/backup-*/
+lab/acme/logs/
+lab/*.json
+drill-report.json

@@ -37,6 +37,18 @@ IP = r"(?P<ip>\d{1,3}(?:\.\d{1,3}){3}|[0-9a-fA-F:]{3,39})"
 
 # (pattern, builder). The first pattern that matches a line wins.
 PATTERNS = [
+    # --- web attacks seen in an access log (combined format) ---
+    (re.compile(r"^" + IP + r" .*\"(?:GET|POST|PUT) (?P<path>\S*?(?:%27|'|union(?:\+|%20|\s)+select|<script|%3cscript|\.\.(?:/|%2f)|%2e%2e|etc(?:/|%2f)passwd|or(?:\+|%20)1=1)\S*) HTTP/[\d.]+\"", re.I),
+     lambda m: ("Web Attack Attempt", "High", "Web", m["ip"], m["path"][:80], "Request that looks like an injection or traversal attack")),
+    (re.compile(r"^" + IP + r" .*\"[A-Z]+ \S+ HTTP/[\d.]+\" \d+ \S+ \"[^\"]*\" \"[^\"]*(?P<tool>sqlmap|nikto|nmap|dirbuster|gobuster|masscan|wfuzz|hydra|acunetix)[^\"]*\"", re.I),
+     lambda m: ("Web Scan Detected", "Medium", "Web", m["ip"], m["tool"].lower(), "Known scanning tool in the browser identity")),
+    (re.compile(r"^" + IP + r" .*\"GET (?P<path>/(?:\.env|\.git\S*|wp-admin\S*|phpmyadmin\S*|admin\S*|backup\S*|config\S*|server-status)) HTTP/[\d.]+\" (?:401|403|404)"),
+     lambda m: ("Web Probing", "Medium", "Web", m["ip"], m["path"][:60], "Request for a sensitive path that is not public")),
+    # --- the Acme Lab application's own auth log ---
+    (re.compile(r"ROLE_CHANGE user=(?P<user>\S+) to=(?P<role>\S+) by=(?P<by>\S+) ip=" + IP),
+     lambda m: ("Privilege Escalation", "Critical", "Authentication", m["ip"], m["user"], "Role of " + m["user"] + " changed to " + m["role"] + " by " + m["by"])),
+    (re.compile(r"LOGIN_OK user=(?P<user>\S+) ip=" + IP),
+     lambda m: ("Successful Login", "Low", "Authentication", m["ip"], m["user"], "Successful login to the web application")),
     (re.compile(r"^" + IP + r" .*\"POST (?P<path>/(?:wp-login\.php|login|signin|sign-in|admin|user/login)\S*) HTTP/[\d.]+\" (?:401|403)"),
      lambda m: ("Failed Login Attempt", "Medium", "Web login", m["ip"], m["path"][:60], "Failed login on the website")),
     (re.compile(r"Failed (?:password|publickey) for (?:invalid user )?(?P<user>\S+) from " + IP),
@@ -304,8 +316,16 @@ def sync_enforcement(args, state_path, server_ips):
         print("enforcement check failed:", error)
         return
     state = load_state(state_path)
-    state, report = reconcile(wanted, state, args.enforce, args.asset_name, server_ips)
+    runner = (lambda cmd: (0, "app-only")) if getattr(args, "app_only", False) else run
+    state, report = reconcile(wanted, state, args.enforce, args.asset_name, server_ips, runner=runner)
     save_state(state_path, state)
+    if getattr(args, "block_file", None) and args.enforce:
+        try:   # lab/app-level enforcement: a plain list the protected web app reads
+            ips = sorted(k.split("|", 1)[1] for k, v in state.items() if k.startswith("block-ip|") and v)
+            with open(args.block_file, "w") as f:
+                f.write("\n".join(ips) + ("\n" if ips else ""))
+        except OSError as error:
+            print("could not write block file:", error)
     if report:
         try:
             post(args.url, args.key, "/api/v1/ingest/enforcement", {"items": report})
@@ -329,12 +349,18 @@ def main():
     parser.add_argument("--asset-name", default=socket.gethostname(), help="name this machine shows as in MIRSA")
     parser.add_argument("--check-url", action="append", default=[], help="a website to watch (repeat for several)")
     parser.add_argument("--check-interval", type=int, default=60, help="seconds between website checks")
+    parser.add_argument("--block-file", help="also write approved blocked IPs to this file, for an application that checks it (used by the Acme Lab)")
+    parser.add_argument("--app-only", action="store_true", help="enforce only through --block-file; never touch the firewall (no root needed; for the Acme Lab)")
     parser.add_argument("--enforce", action="store_true", help="carry out approved block / isolate / lock actions (needs root; Linux)")
     parser.add_argument("--state", default=os.environ.get("MIRSA_STATE", os.path.join(os.path.dirname(os.path.abspath(__file__)), "agent-state.json")))
     args = parser.parse_args()
     if not args.key:
         sys.exit("Provide the agent key with --key or MIRSA_KEY.")
-    if args.enforce and hasattr(os, "geteuid") and os.geteuid() != 0:
+    if args.app_only:
+        args.enforce = True
+        if not args.block_file:
+            sys.exit("--app-only needs --block-file.")
+    if args.enforce and not args.app_only and hasattr(os, "geteuid") and os.geteuid() != 0:
         sys.exit("--enforce needs root (it changes firewall rules). Run with sudo, or leave --enforce off for dry-run reports.")
     if not args.log and not args.follow and not args.check_url:
         sys.exit("Nothing to do: give --log, --check-url or --follow.")

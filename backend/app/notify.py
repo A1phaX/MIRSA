@@ -70,7 +70,7 @@ def _post(url: str, data: bytes, headers: dict, timeout: int = 10, auth: tuple |
 def send_webhook(url: str, secret: str, text: str, payload: dict):
     check_public_url(url)
     body = json.dumps({"text": text, "content": text, "mirsa": payload}, ensure_ascii=False).encode()
-    headers = {"Content-Type": "application/json", "User-Agent": "MIRSA-Cyber/1.12"}
+    headers = {"Content-Type": "application/json", "User-Agent": "MIRSA-Cyber/1.13"}
     if secret:
         headers["X-MIRSA-Signature"] = "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
     _post(url, body, headers)

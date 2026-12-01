@@ -7,7 +7,7 @@ Cybersecurity monitoring for small and mid-sized companies: a website, an owner 
 - `e2e/` browser tests (Playwright). See `e2e/README.md`.
 - `render.yaml` deploy to Render (Blueprint).
 
-## What is in it (v1.12)
+## What is in it (v1.13)
 
 - **Three audiences, one login page.** The owner console onboards companies; the client portal shows each company only its own status; staff use the dashboard. Without signing in, the dashboard is a clearly labelled simulated demo. Signed in, it shows real data and saves cases, notes, approvals, containment and rules on the server.
 - **Languages and themes.** English, Arabic (right-to-left), Spanish and French across every page; dark mode and a light mode with an ambient purple background. The choice is remembered. Ctrl/Cmd+K opens a quick-jump palette; phones get a bottom tab bar.
@@ -16,6 +16,38 @@ Cybersecurity monitoring for small and mid-sized companies: a website, an owner 
 - **Security.** scrypt passwords with a policy, rate limits, signed tokens that can be revoked (sign out everywhere, password change), optional two-step sign-in (TOTP, any authenticator app), security headers with a strict content policy, audit log, no secrets in code.
 - **Agent.** `backend/agent/mirsa_agent.py` ships logs and site checks. With `--enforce` and root it applies block/isolate/disable decisions from the server; otherwise it only reports what it would do. One-line install command in the owner console.
 - **Operations.** Backups every 12 hours (keep 7), manual download, `/api/v1/health` (version and commit) and an owner status page that warns when the database is on temporary storage.
+
+## Real mode, Demo mode and the attack lab (v1.13)
+
+The dashboard header has a **Demo | Real** switch. Demo is the simulation with sample data and needs no sign-in. Real shows only what your MIRSA server holds (events, alerts, assets, cases, rules, drills). Signing in as staff lands you in Real.
+
+To prove MIRSA works on something that is not its own seed data, the repo includes a small lab in `lab/`:
+
+| Part | What it is |
+|---|---|
+| `lab/acme/` | **Acme Lab**: a fake company site (login, search, upload, admin) that writes web and auth logs and honours a block list. Fake data only. |
+| `lab/redteam/attack.py` | **RedTeam Lab**: four scripted scenarios (password guessing, web probing and injection strings, stolen account then privilege change, slow scan under the thresholds). It **refuses every target except localhost**, sends only ordinary requests and is rate limited. It is a drill tool, not a general attack tool. |
+| `lab/lab.py` | `setup` creates Acme Lab as a client (portal login and agent key); `drill` runs the scenarios from separate addresses and saves a report in MIRSA. |
+| `backend/agent/mirsa_agent.py` | New log patterns: injection and traversal requests, scanner tools, probing of hidden paths, successful logins and role changes. `--app-only --block-file FILE` makes approved "block IP" actions write a list the web app reads, with no root and no firewall changes. |
+| Detection rules | Web attack in progress, Probing for hidden pages, Scanner tool detected, Possible account takeover. |
+| **Attack drills** page | Scorecard: attacks launched, caught with an alert, seen but under the thresholds, missed, seconds to first signal, and a downloadable text report. |
+
+Run it locally (three terminals):
+
+```
+# 1. the fake company
+cd lab/acme && uvicorn app:app --port 9100
+# 2. create it in MIRSA (asks for your owner/admin login; prints an agent key once), then watch its logs
+python lab/lab.py setup --url http://localhost:8000
+python backend/agent/mirsa_agent.py --url http://localhost:8000 --key AGENT_KEY --log lab/acme/logs/access.log \
+    --follow --from-start --asset-name acme-web --app-only --block-file lab/acme/logs/blocklist.txt
+# 3. attack it, then open "Attack drills" in Real mode
+python lab/lab.py drill --url http://localhost:8000
+```
+
+Approve a block for an attacker address (Threat intelligence, Containment or an incident step). Within about 30 seconds the agent writes it to the block list and that address gets HTTP 403 from Acme Lab, which you can confirm by running the drill again.
+
+The slow scan is meant to land as "seen, no alert": it stays under the thresholds, which is an honest gap to tune rules against. Everything in a drill is a controlled test against a fake site; it says so in the report.
 
 ## Run locally
 

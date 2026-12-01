@@ -120,6 +120,9 @@ CREATE TABLE IF NOT EXISTS enforcement (
     id INTEGER PRIMARY KEY, agent_id INTEGER NOT NULL, type TEXT NOT NULL, key TEXT NOT NULL, state TEXT NOT NULL,
     detail TEXT NOT NULL DEFAULT '', ts TEXT NOT NULL, UNIQUE (agent_id, type, key)
 );
+CREATE TABLE IF NOT EXISTS drills (
+    id INTEGER PRIMARY KEY, ts TEXT NOT NULL, company_id INTEGER NOT NULL, report TEXT NOT NULL, created_by TEXT
+);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS audit_log (
     id INTEGER PRIMARY KEY, ts TEXT NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL, detail TEXT NOT NULL DEFAULT ''
@@ -132,6 +135,10 @@ DEFAULT_RULES = [
     ("r-brute", "Possible brute force", "Failed Login Attempt", 5, 60, "source", "High"),
     ("r-exfil", "Possible data exfiltration", "Suspicious Network Connection", 2, 60, "source", "High"),
     ("r-unauth", "Repeated unauthorized access", "Unauthorized Access Attempt", 4, 60, "none", "Critical"),
+    ("r-webatk", "Web attack in progress", "Web Attack Attempt", 3, 120, "source", "High"),
+    ("r-probe", "Probing for hidden pages", "Web Probing", 4, 300, "source", "Medium"),
+    ("r-scan", "Scanner tool detected", "Web Scan Detected", 1, 300, "source", "Medium"),
+    ("r-takeover", "Possible account takeover", "Privilege Escalation", 1, 600, "none", "Critical"),
 ]
 
 

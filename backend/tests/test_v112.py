@@ -277,7 +277,7 @@ def test_backup_download_is_a_real_database(client, admin, tmp_path):
     assert sqlite3.connect(copy).execute("SELECT COUNT(*) FROM users").fetchone()[0] >= 1
     assert client.get("/api/v1/admin/backup", headers=admin).status_code == 403
     status = client.get("/api/v1/admin/status", headers=owner).json()
-    assert status["version"] == "1.12" and "persistent_storage" in status
+    assert status["version"] == "1.13" and "persistent_storage" in status
 
 
 def test_backups_are_pruned(tmp_path):
