@@ -399,6 +399,9 @@ def main():
 
     handle, inode = None, None
     if args.log:
+        if args.follow and not os.path.exists(args.log):   # the watched program may not have written anything yet
+            os.makedirs(os.path.dirname(os.path.abspath(args.log)), exist_ok=True)
+            open(args.log, "a").close()
         handle = open(args.log, "r", errors="replace")
         inode = os.fstat(handle.fileno()).st_ino
         if args.follow and not args.from_start:
